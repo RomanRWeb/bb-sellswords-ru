@@ -33,6 +33,24 @@ if (mod == null) return;
     // Поля def-объектов Legends, куда SSU копирует тексты из ::SSU.Strings.
     CamposDef = ["Name", "Tooltip", "Description", "Title"],
 
+    // Русские тексты кнопок из data_014.dat (базовая русификация), которые SSU-хуки
+    // ищут по английскому литералу через ::SSU.HookHelper.getOptionInEventScreen.
+    AliasOpciones = {
+        ["If you want it, come and take it!"] = "Если он так тебе нужен - подойди и возьми!",
+        ["Crowns well deserved."] = "Заслуженная награда.",
+        ["Victory!"] = "Победа!",
+        ["To arms!"] = "К оружию!",
+        ["Useful knowledge to have."] = "И учёность бывает полезна.",
+        ["Damnit!"] = "Проклятье!",
+        ["An unexpected twist!"] = "Вот это поворот!",
+        ["Let's get moving!"] = "Выдвигаемся!",
+        ["After them!"] = "За ними!",
+        ["Charge!"] = "В атаку!",
+        ["Get them!"] = "Взять их!",
+        ["Damn it!"] = "Проклятье!",
+        ["Let's end this!"] = "Покончим с этим!"
+    },
+
     Mapa = null,
 
     Mod = null,
@@ -279,9 +297,30 @@ if (mod == null) return;
         } else {
             nombres.push(this.recorta(nombresTxt));
         }
+        // Имена групп: сначала пробуем перевести склейку соседних токенов (если имя
+        // из нескольких слов разрезано на части — например, «Ancient Dead» → «Древние мертвецы»).
+        local limpios = [];
+        foreach (n in nombres) if (n != "") limpios.push(n);
         local ru = [];
-        foreach (n in nombres) {
-            if (n != "") ru.push(this.traducirNombreGrupo(n));
+        local i = 0;
+        while (i < limpios.len()) {
+            local encontrado = false;
+            for (local span = 2; span >= 1; span--) {
+                if (i + span > limpios.len()) continue;
+                local cand = limpios[i];
+                for (local k = 1; k < span; k++) cand += " " + limpios[i + k];
+                local tr = this.tr(cand);
+                if (tr != cand) {
+                    ru.push(tr);
+                    i += span;
+                    encontrado = true;
+                    break;
+                }
+            }
+            if (!encontrado) {
+                ru.push(this.traducirNombreGrupo(limpios[i]));
+                i += 1;
+            }
         }
         if (ru.len() == 0) return _texto;
         local lista = "";
@@ -319,6 +358,159 @@ if (mod == null) return;
         }
     }
 
+    // ---------- совместимость с русской локализацией базовой игры (data_014) ----------
+    // SSU-хуки ищут кнопки экранов по английским литералам:
+    //   ::SSU.HookHelper.getOptionInEventScreen("...", screen) и прямые сравнения
+    //   option.Text == "To arms!" / "Victory!" (decisive_battle_contract).
+    // В data_014 кнопки уже русские, поэтому поиск возвращает null, а обращение
+    // к .getResult у null роняет создание экранов контракта (например, у
+    // deliver_item_contract не успевают задаться имя и описание).
+
+    function reemplaza(_s, _de, _a) {
+        if (_de == "" || _s.find(_de) == null) return _s;
+        local out = "", i = 0, n = _s.len(), m = _de.len();
+        while (i <= n - m) {
+            local j = _s.find(_de, i);
+            if (j == null) break;
+            out += _s.slice(i, j) + _a;
+            i = j + m;
+        }
+        return out + _s.slice(i);
+    }
+
+    function normalizarOpcion(_s) {
+        if (typeof _s != "string") return "";
+        local t = _s.tolower();
+        foreach (par in [
+                ["—", "-"], ["–", "-"], ["«", "'"], ["»", "'"],
+                ["“", "'"], ["”", "'"], ["’", "'"], ["`", "'"], ["ё", "е"], ["Ё", "е"]]) {
+            t = this.reemplaza(t, par[0], par[1]);
+        }
+        t = this.recorta(t);
+        while (t.find("  ") != null) t = this.reemplaza(t, "  ", " ");
+        // отбрасываем хвостовую пунктуацию: «!», «.», «…», запятые и т.п.
+        local corte = t.len();
+        while (corte > 0) {
+            local c = t[corte - 1];
+            if (c == 46 || c == 33 || c == 63 || c == 44 || c == 59 || c == 58 || c == 32)
+                corte -= 1;
+            else if (corte >= 3 && (t[corte - 3] & 0xFF) == 0xE2 && (t[corte - 2] & 0xFF) == 0x80 && (t[corte - 1] & 0xFF) == 0xA6) // «…»
+                corte -= 3;
+            else
+                break;
+        }
+        return t.slice(0, corte);
+    }
+
+    // Ищет в screen.Options кнопку по любому из вариантов текста: английский литерал,
+    // его перевод из корпуса Rosetta, русский текст из data_014 (AliasOpciones).
+    // Сравнение нечувствительно к регистру, тире/кавычкам и хвостовой пунктуации.
+    function buscaOpcion(_screen, _textos) {
+        if (typeof _screen != "table" || !("Options" in _screen) || typeof _screen.Options != "array") return null;
+        local objetivos = [];
+        foreach (t in _textos) {
+            objetivos.push(this.normalizarOpcion(t));
+            local tr = this.tr(t);
+            if (tr != t) objetivos.push(this.normalizarOpcion(tr));
+            if (t in this.AliasOpciones) objetivos.push(this.normalizarOpcion(this.AliasOpciones[t]));
+        }
+        foreach (option in _screen.Options) {
+            if (typeof option != "table" || !("Text" in option) || typeof option.Text != "string") continue;
+            local norm = this.normalizarOpcion(option.Text);
+            foreach (o in objetivos) if (norm == o) return option;
+        }
+        return null;
+    }
+
+    function instalarCompatOpciones() {
+        if (!("HookHelper" in ::SSU) || typeof ::SSU.HookHelper != "table") return;
+        if (!("getOptionInEventScreen" in ::SSU.HookHelper) || typeof ::SSU.HookHelper.getOptionInEventScreen != "function") return;
+        if (("_ssuRuOpciones" in ::SSU.HookHelper) && ::SSU.HookHelper._ssuRuOpciones) return;
+        local original = ::SSU.HookHelper.getOptionInEventScreen;
+        ::SSU.HookHelper.getOptionInEventScreen = function (_text, _screen) {
+            local ret = original.call(this, _text, _screen);
+            if (ret != null) return ret;
+            if (typeof _text != "string" || typeof _screen != "table"
+                    || !("Options" in _screen) || typeof _screen.Options != "array")
+                return ret;
+            local variantes = [_text];
+            try {
+                local trad = ::SsuRu.tr(_text);
+                if (trad != _text) variantes.push(trad);
+            } catch (e) {}
+            if (_text in ::SsuRu.AliasOpciones) variantes.push(::SsuRu.AliasOpciones[_text]);
+            local objetivos = [];
+            foreach (v in variantes) objetivos.push(::SsuRu.normalizarOpcion(v));
+            foreach (option in _screen.Options) {
+                if (typeof option != "table" || !("Text" in option) || typeof option.Text != "string") continue;
+                local norm = ::SsuRu.normalizarOpcion(option.Text);
+                foreach (o in objetivos) if (norm == o) return option;
+            }
+            return ret;
+        };
+        ::SSU.HookHelper._ssuRuOpciones <- true;
+    }
+
+    // Прямые сравнения option.Text в decisive_battle_contract (Ambush: "To arms!",
+    // BattleWon: "Victory!"): с русскими кнопками SSU-обёртка их пропускает —
+    // дозадаём getResult для найденных кнопок (логика 1-в-1 из SSU).
+    function repararContratoDecisivo(_contrato) {
+        if (typeof _contrato != "table" && typeof _contrato != "instance") return;
+        if (!("m" in _contrato) || typeof _contrato.m != "table"
+                || !("Screens" in _contrato.m) || typeof _contrato.m.Screens != "array")
+            return;
+        foreach (screen in _contrato.m.Screens) {
+            if (typeof screen != "table" || !("ID" in screen)) continue;
+            if (screen.ID == "Ambush") {
+                local option = this.buscaOpcion(screen, ["To arms!"]);
+                if (option != null) {
+                    option.getResult = function () {
+                        local p = this.World.State.getLocalCombatProperties(this.World.State.getPlayer().getPos());
+                        p.CombatID = "Ambush";
+                        p.Music = this.Const.Music.CivilianTracks;
+                        p.PlayerDeploymentType = this.Const.Tactical.DeploymentType.Center;
+                        p.EnemyDeploymentType = this.Const.Tactical.DeploymentType.Circle;
+                        local n = 0;
+                        do {
+                            n = this.Math.rand(1, this.Const.PlayerBanners.len());
+                        }
+                        while (n == this.World.Assets.getBannerID());
+                        p.Entities = [];
+                        p.EnemyBanners = [
+                            this.Const.PlayerBanners[n - 1],
+                            "banner_noble_11"
+                        ];
+                        this.Const.World.Common.addUnitsToCombat(p.Entities, this.Const.World.Spawn.SsuMercenariesLOW, 100 * this.Contract.getDifficultyMult() * this.Contract.getScaledDifficultyMult(), this.Const.Faction.Enemy);
+                        this.Const.World.Common.addUnitsToCombat(p.Entities, this.Const.World.Spawn.PeasantsArmed, 40 * this.Contract.getDifficultyMult() * this.Contract.getScaledDifficultyMult(), this.Const.Faction.Enemy);
+                        this.World.Contracts.startScriptedCombat(p, false, true, true);
+                        return 0;
+                    };
+                }
+            } else if (screen.ID == "BattleWon") {
+                local option = this.buscaOpcion(screen, ["Victory!", "Победа!"]);
+                if (option != null) {
+                    option.getResult = function () {
+                        this.Contract.setState("Return");
+                        return 0;
+                    };
+                }
+            }
+        }
+    }
+
+    function instalarCompatContratos() {
+        local h = this.Mod;
+        if (h == null) return;
+        h.hook("scripts/contracts/contracts/decisive_battle_contract", function (q) {
+            if (!("createScreens" in q) || typeof q.createScreens != "function") return;
+            q.createScreens = @(__original) function () {
+                local ret = __original();
+                try { ::SsuRu.repararContratoDecisivo(this); } catch (e) {}
+                return ret;
+            };
+        });
+    }
+
     function instalarHooks() {
         local h = this.Mod;
         if (h == null) return;
@@ -330,6 +522,8 @@ if (mod == null) return;
                 return __original(_entityId, _perkId);
             };
         });
+        this.instalarCompatOpciones();
+        this.instalarCompatContratos();
     }
 }
 

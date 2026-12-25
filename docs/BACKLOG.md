@@ -81,6 +81,27 @@
   до мостика. Добавлен `sincronizarDefsLegends()`: обновляет `Name`/`Tooltip`/`Description`/`Title`
   у SSU-шных def-объектов (`Const` начинается с `Ssu`).
 
+## Исправления после третьего прохода (25.12)
+
+- **Хвост «Из групп навыков» и SSU-группы.** В тултипе «Несгибаемая» (Indomitable) хвост
+  показывает группы SSU `Ancient Dead` (дерево `SkeletonClassTree`, `::SSU.Strings.ssu_necro_perk_trees.Name2`)
+  и `Embalmed` (`MummyClassTree`, `Name3`) вместе с группами Legends (`Tenacious`/`Giant`).
+  В `arreglarSufijo()` добавлена склейка соседних токенов имени группы (если «Ancient Dead»
+  пришло разрезанным на «Ancient», «Dead» — собирается обратно и переводится в «Древние мертвецы»).
+- **Контракты с русскими кнопками из data_014** (независимо от `mod_legends_ru`):
+  - `instalarCompatOpciones()` оборачивает `::SSU.HookHelper.getOptionInEventScreen`: если оригинал
+    вернул `null`, ищет кнопку по английскому литералу, переводу из нашего корпуса и русским
+    текстам из `AliasOpciones` (12 текстов из `InstalarCompatSSU` + «Victory!» → «Победа!»),
+    сравнение нормализовано (регистр, тире/кавычки, ё/е, хвостовая пунктуация).
+    Флаг `::SSU.HookHelper._ssuRuOpciones`; совместимость `mod_legends_ru` может обернуть сверху.
+  - `instalarCompatContratos()` — хук на `decisive_battle_contract.createScreens` (после SSU):
+    дозадаёт `getResult` кнопкам «To arms!»/«К оружию!» (экран `Ambush`) и «Victory!»/«Победа!»
+    (экран `BattleWon`) с логикой 1-в-1 из SSU, т.к. прямые сравнения `option.Text == ...`
+    с русскими кнопками не срабатывают.
+  - Причина ошибок `trying to set 'null'` в `deliver_item_contract` — именно `null` из
+    `getOptionInEventScreen` при русских `Options.Text`; после фикса имя/описание контракта
+    должны задаваться.
+
 ## Открытые вопросы / возможные доработки
 
 - SSU копирует `Name`/`Tooltip` из `::SSU.Strings` в `*DefObjects` (`::Legends.Effects`,
