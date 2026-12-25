@@ -4,26 +4,38 @@
 //
 // Что делает:
 //  1) переводит значения таблицы ::SSU.Strings на месте — точным поиском по глобальной
-//     карте Rosetta (::Rosetta.maps[lang].strs), без шаблонных правил;
+//     карте Rosetta (::Rosetta.maps[lang].strs), без шаблонных правил; поиск устойчив к CRLF
+//     (verbatim-строки SSU в рантайме содержат \r\n, а в корпусе — \n);
 //     это закрывает шаблоны ::SSU.text с {1}/{2}/… (перевод до подстановки аргументов),
 //     sequence-предметы и динамические обращения ::SSU.Strings["ssu_sequence_" + ...];
 //  2) переносит перевод в производные данные, которые SSU уже успела скопировать при загрузке:
-//     ::Const.Strings.EntityName/EntityNamePlural, ::Const.Strings.PerkName/PerkDescription
-//     для SSU-навыков и переписанных SSU описаний существующих навыков, затем Name/Tooltip
-//     в ::Const.Perks.PerkDefObjects (свою ::SSU.refreshStrings() звать нельзя — падает);
+//     ::Const.Strings.EntityName/EntityNamePlural, ::Const.Strings.PerkName/PerkDescription,
+//     Name/Tooltip в ::Const.Perks.PerkDefObjects, а также Name/… в def-объектах Legends
+//     (EffectDefObjects, ActiveDefObjects, TraitDefObjects, BackgroundDefObjects, …),
+//     куда SSU скопировала имена эффектов/навыков (например, «Encumbrance»);
 //  3) отдельно патчит описания Legends/ванили, которые SSU меняет через
-//     MSU.String.replace (SpecAxe/SpecHammer/SpecMace/SpecPolearm/SpecSpear/Nimble) —
-//     для них в корпусе лежат полные пары под изменённый английский текст.
+//     MSU.String.replace (SpecAxe/SpecHammer/SpecMace/SpecPolearm/SpecSpear/Nimble);
+//  4) в момент показа тултипа перка дописывает русский хвост «Из групп(ы) навыков …»:
+//     Legends в afterHooks (при входе в главное меню) уже после мостика добавляет к описанию
+//     английский хвост «[color=#0b0084]From the … perk group(s)[/color]».
 
 if (!("Rosetta" in getroottable())) return;
-if (!("SSU" in getroottable)) return;
+if (!("SSU" in getroottable())) return;
+
+local mod = ::Hooks.getMod("mod_sellswords_ru");
+if (mod == null) return;
 
 ::SsuRu <- {
 
     // Ключи описаний, которые SSU правит через ::MSU.String.replace (hooks/config/strings.nut).
-    ClavesReemplazadas = ["SpecAxe", "SpecHammer", "SpecMace", "SpecPolearm", "SpecSpear", "Nimble"]
+    ClavesReemplazadas = ["SpecAxe", "SpecHammer", "SpecMace", "SpecPolearm", "SpecSpear", "Nimble"],
 
-    Mapa = null
+    // Поля def-объектов Legends, куда SSU копирует тексты из ::SSU.Strings.
+    CamposDef = ["Name", "Tooltip", "Description", "Title"],
+
+    Mapa = null,
+
+    Mod = null,
 
     function iniciar() {
         local lang = ::Rosetta.active;
@@ -34,17 +46,50 @@ if (!("SSU" in getroottable)) return;
         this.sincronizarEntidades();
         this.sincronizarPerks();
         this.actualizarDefs();
+        this.sincronizarDefsLegends();
+        this.instalarHooks();
     }
 
-    // Точный перевод строки по en→ru; если пары нет — возвращаем как есть.
-    function tr(_texto) {
-        if (typeof _texto != "string" || _texto == "" || this.Mapa == null) return _texto;
+    // ---------- точный поиск с нормализацией переводов строк ----------
+
+    function normalizar(_s) {
+        if (typeof _s != "string" || _s.find("\r") == null) return _s;
+        local out = "", i = 0, n = _s.len();
+        while (i < n) {
+            if (_s[i] == 13) {
+                out += "\n";
+                if (i + 1 < n && _s[i + 1] == 10) i += 2;
+                else i += 1;
+            } else {
+                out += _s.slice(i, i + 1);
+                i += 1;
+            }
+        }
+        return out;
+    }
+
+    function buscar(_texto) {
         if (_texto in this.Mapa) {
             local tr = this.Mapa[_texto];
             if (tr != null && tr != "") return tr;
         }
+        return null;
+    }
+
+    // Точный перевод строки по en→ru; если пары нет — возвращаем как есть.
+    // Вариант с \r\n нормализуется в \n (verbatim-строки SSU).
+    function tr(_texto) {
+        if (typeof _texto != "string" || _texto == "" || this.Mapa == null) return _texto;
+        local tr = this.buscar(_texto);
+        if (tr != null) return tr;
+        if (_texto.find("\r") != null) {
+            tr = this.buscar(this.normalizar(_texto));
+            if (tr != null) return tr;
+        }
         return _texto;
     }
+
+    // ---------- ::SSU.Strings и производные ----------
 
     function traducirTabla(_tabla) {
         foreach (clave, valor in _tabla) {
@@ -95,11 +140,10 @@ if (!("SSU" in getroottable)) return;
             local tr = this.tr(actual);
             if (tr == actual) continue;
             ::Const.Strings.PerkDescription[clave] = tr;
-            if (("Perk" in ::Legends) && (clave in ::Legends.Perk)) {
-                local def = ::Const.Perks.PerkDefObjects[::Legends.Perk[clave]];
-                if (def != null) {
-                    if ("Tooltip" in def) def.Tooltip = tr;
-                }
+            foreach (def in ::Const.Perks.PerkDefObjects) {
+                if (!("Const" in def)) continue;
+                if (def.Const != clave) continue;
+                if ("Tooltip" in def) def.Tooltip = tr;
             }
         }
     }
@@ -125,6 +169,169 @@ if (!("SSU" in getroottable)) return;
             }
         }
     }
+
+    // SSU регистрирует свои эффекты/навыки/черты/предыстории/профессии в def-объектах Legends,
+    // копируя Name из ::SSU.Strings ещё до загрузки мостика (например, «Encumbrance»).
+    // Обновляем поля только у SSU-шных def-объектов (Const начинается с "Ssu").
+    function sincronizarDefsLegends() {
+        if (!("Legends" in getroottable())) return;
+        local tablas = [];
+        if (("Effects" in ::Legends) && ("EffectDefObjects" in ::Legends.Effects)) tablas.push(::Legends.Effects.EffectDefObjects);
+        if (("Actives" in ::Legends) && ("ActiveDefObjects" in ::Legends.Actives)) tablas.push(::Legends.Actives.ActiveDefObjects);
+        if (("Traits" in ::Legends) && ("TraitDefObjects" in ::Legends.Traits)) tablas.push(::Legends.Traits.TraitDefObjects);
+        if (("Backgrounds" in ::Legends) && ("BackgroundDefObjects" in ::Legends.Backgrounds)) tablas.push(::Legends.Backgrounds.BackgroundDefObjects);
+        if (("Professions" in ::Legends) && ("ProfessionDefObjects" in ::Legends.Professions)) tablas.push(::Legends.Professions.ProfessionDefObjects);
+        foreach (tabla in tablas) {
+            foreach (clave, def in tabla) {
+                if (typeof def != "table") continue;
+                if (!("Const" in def) || typeof def.Const != "string") continue;
+                if (def.Const.find("Ssu") != 0) continue;
+                foreach (campo in this.CamposDef) {
+                    if (!(campo in def)) continue;
+                    local valor = def[campo];
+                    if (typeof valor != "string" || valor == "") continue;
+                    local tr = this.tr(valor);
+                    if (tr != valor) def[campo] = tr;
+                }
+            }
+        }
+    }
+
+    // ---------- хвост «From the … perk group(s)» от Legends afterHooks ----------
+
+    function recorta(_s) {
+        local i = 0, n = _s.len();
+        while (i < n && (_s[i] == 32 || _s[i] == 9 || _s[i] == 10 || _s[i] == 13)) i++;
+        while (n > i && (_s[n - 1] == 32 || _s[n - 1] == 9 || _s[n - 1] == 10 || _s[n - 1] == 13)) n--;
+        return _s.slice(i, n);
+    }
+
+    function ultimoIndice(_s, _sub) {
+        local pos = null, i = 0;
+        while (true) {
+            local j = _s.find(_sub, i);
+            if (j == null) break;
+            pos = j;
+            i = j + 1;
+        }
+        return pos;
+    }
+
+    // Убираем уже добавленный русский хвост (при повторном входе в главное меню Legends
+    // заново дописывает английский хвост к уже переведённому описанию).
+    function quitarSufijosRusos(_base) {
+        local marcas = ["[color=#0b0084]Из группы навыков '", "[color=#0b0084]Из групп навыков: "];
+        local cambio = true;
+        while (cambio) {
+            cambio = false;
+            foreach (m in marcas) {
+                local j = this.ultimoIndice(_base, m);
+                if (j == null) continue;
+                local fin = _base.find("[/color]", j);
+                if (fin == null) continue;
+                if (this.recorta(_base.slice(fin + 8)) != "") continue;
+                local corte = j;
+                while (corte > 0 && (_base[corte - 1] == 10 || _base[corte - 1] == 13 || _base[corte - 1] == 32)) corte--;
+                _base = _base.slice(0, corte);
+                cambio = true;
+                break;
+            }
+        }
+        return _base;
+    }
+
+    function traducirNombreGrupo(_n) {
+        local tr = this.tr(_n);
+        if (tr != _n) return tr;
+        local r = ::Rosetta.translate(_n);
+        if (typeof r == "string" && r != "") return r;
+        return _n;
+    }
+
+    function arreglarSufijo(_texto) {
+        if (typeof _texto != "string") return _texto;
+        local marca = "[color=#0b0084]From the ";
+        local i = _texto.find(marca);
+        if (i == null) return _texto;
+        local fin = _texto.find("[/color]", i);
+        if (fin == null) return _texto;
+        local resto = _texto.slice(i + marca.len(), fin);
+        local nombresTxt = null;
+        if (resto.len() > 11 && resto.slice(resto.len() - 11) == " perk groups")
+            nombresTxt = resto.slice(0, resto.len() - 11);
+        else if (resto.len() > 10 && resto.slice(resto.len() - 10) == " perk group")
+            nombresTxt = resto.slice(0, resto.len() - 10);
+        else
+            return _texto;
+
+        local nombres = [];
+        local iOr = nombresTxt.find(" or ");
+        if (iOr != null) {
+            local izq = nombresTxt.slice(0, iOr), der = nombresTxt.slice(iOr + 4);
+            local ini = 0;
+            while (true) {
+                local j = izq.find(", ", ini);
+                if (j == null) { nombres.push(this.recorta(izq.slice(ini))); break; }
+                nombres.push(this.recorta(izq.slice(ini, j)));
+                ini = j + 2;
+            }
+            nombres.push(this.recorta(der));
+        } else {
+            nombres.push(this.recorta(nombresTxt));
+        }
+        local ru = [];
+        foreach (n in nombres) {
+            if (n != "") ru.push(this.traducirNombreGrupo(n));
+        }
+        if (ru.len() == 0) return _texto;
+        local lista = "";
+        for (local k = 0; k < ru.len(); k++) {
+            if (k > 0) lista += (k == ru.len() - 1 ? " и " : ", ");
+            lista += ru[k];
+        }
+        local sufijo;
+        if (ru.len() == 1)
+            sufijo = "[color=#0b0084]Из группы навыков '" + ru[0] + "'[/color]";
+        else
+            sufijo = "[color=#0b0084]Из групп навыков: " + lista + "[/color]";
+        local base = this.quitarSufijosRusos(this.recorta(_texto.slice(0, i)));
+        return base + "\n" + sufijo;
+    }
+
+    // Вызывается лениво перед показом тултипа перка: к этому моменту Legends afterHooks
+    // (загрузка afterHooks при connect главного меню) уже дописала английские хвосты.
+    function repararSufijos() {
+        if (!("Strings" in ::SSU) || !("PerkDescriptions" in ::SSU.Strings)) return;
+        local claves = [];
+        foreach (clave, _v in ::SSU.Strings.PerkDescriptions) claves.push(clave);
+        foreach (clave in this.ClavesReemplazadas) claves.push(clave);
+        foreach (clave in claves) {
+            if (!(clave in ::Const.Strings.PerkDescription)) continue;
+            local actual = ::Const.Strings.PerkDescription[clave];
+            local nuevo = this.arreglarSufijo(actual);
+            if (nuevo == actual) continue;
+            ::Const.Strings.PerkDescription[clave] = nuevo;
+            foreach (def in ::Const.Perks.PerkDefObjects) {
+                if (!("Const" in def)) continue;
+                if (def.Const != clave) continue;
+                if ("Tooltip" in def) def.Tooltip = nuevo;
+            }
+        }
+    }
+
+    function instalarHooks() {
+        local h = this.Mod;
+        if (h == null) return;
+        // Перед отдачей тултипа перка чиним русские хвосты «Из групп(ы) навыков …».
+        h.hook("scripts/ui/screens/tooltip/tooltip_events", function (q) {
+            if (!("onQueryUIPerkTooltipData" in q) || typeof q.onQueryUIPerkTooltipData != "function") return;
+            q.onQueryUIPerkTooltipData = @(__original) function (_entityId, _perkId) {
+                try { ::SsuRu.repararSufijos(); } catch (e) {}
+                return __original(_entityId, _perkId);
+            };
+        });
+    }
 }
 
+::SsuRu.Mod = mod;
 ::SsuRu.iniciar();

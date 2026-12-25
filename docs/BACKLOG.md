@@ -58,6 +58,29 @@
 - Список имён в `::SSU.Strings.Entity` бывает и массивом `[ед.ч., мн.ч.]`, и строкой
   (`SsuFrozenMadman`) — мостик это учитывает.
 
+## Исправления после второго игрового прохода (25.12)
+
+- **Описания перков SSU/Legends оставались английскими.** Причина: `mod_sellswords/strings.nut`
+  имеет CRLF-переводы строк, а 86 из 104 `::Const.Strings.PerkDescription.*` заданы verbatim
+  строками `@"..."`. В рантайме они содержат `\r\n`, в корпусе (после `desverbatim`) — `\n`,
+  поэтому точный поиск в мостике не находил пару (обычные строки в кавычках переводились).
+  Исправлено: `::SsuRu.tr()` при промахе нормализует `\r\n`→`\n`; проверено офлайн — все 104
+  описания находят пару.
+- **Хвост «From the … perk group(s)».** Legends в `mod_legends/afterHooks/perk_tooltips.nut`
+  (включается в `main_menu_screen.connect()`, то есть уже после загрузки мостика) дописывает
+  к описанию перка английский хвост `[color=#0b0084]From the … perk group(s)[/color]` и
+  перезаписывает `Const.Strings.PerkDescription`/`PerkDefObjects.Tooltip`. Мостик теперь
+  вешает хук на `tooltip_events.onQueryUIPerkTooltipData`: перед показом тултипа
+  `repararSufijos()` заменяет английский хвост русским «Из группы навыков '…'» /
+  «Из групп навыков: …» (имена групп берутся из общей карты Rosetta: Ancient Dead → Древние
+  мертвецы, Embalmed → Бальзамированные, Fast → Быстрый и т.д.), снимает возможные дубли
+  русского хвоста при повторном входе в главное меню.
+- **Названия эффектов/навыков SSU в списке состояний (например, `Encumbrance`).** SSU копирует
+  `Name` из `::SSU.Strings` в def-объекты Legends (`EffectDefObjects`, `ActiveDefObjects`,
+  `TraitDefObjects`, `BackgroundDefObjects`, `ProfessionDefObjects`) при загрузке конфигов,
+  до мостика. Добавлен `sincronizarDefsLegends()`: обновляет `Name`/`Tooltip`/`Description`/`Title`
+  у SSU-шных def-объектов (`Const` начинается с `Ssu`).
+
 ## Открытые вопросы / возможные доработки
 
 - SSU копирует `Name`/`Tooltip` из `::SSU.Strings` в `*DefObjects` (`::Legends.Effects`,

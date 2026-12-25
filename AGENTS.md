@@ -51,9 +51,16 @@
      `::Const.Strings.PerkDescription` для ключей `::SSU.Strings.PerkDescriptions`
      (60 новых `Ssu*` + ~44 переписанных описания Legends) и 6 описаний, которые SSU правит через
      `MSU.String.replace` (`SpecAxe/SpecHammer/SpecMace/SpecPolearm/SpecSpear/Nimble`);
-   - сам прописывает русские `Name`/`Tooltip` в `::Const.Perks.PerkDefObjects`: звать
-     `::SSU.refreshStrings()` нельзя — она падает на строковом `::SSU.Strings.Entity.SsuFrozenMadman`
-     (в `::Const.EntityType` такого ключа нет, и в самом SSU она нигде не вызывается).
+   - `tr()` устойчив к CRLF: verbatim-строки `@"..."` из `strings.nut` (86 описаний перков)
+     в рантайме содержат `\r\n`, в корпусе — `\n`; при промахе строка нормализуется;
+   - сам прописывает русские `Name`/`Tooltip` в `::Const.Perks.PerkDefObjects` (и в
+     `EffectDefObjects`/`ActiveDefObjects`/`TraitDefObjects`/`BackgroundDefObjects`/
+     `ProfessionDefObjects` для SSU-шных def-объектов): звать `::SSU.refreshStrings()` нельзя —
+     она падает на строковом `::SSU.Strings.Entity.SsuFrozenMadman`;
+   - Legends в afterHooks (при `main_menu_screen.connect()`) дописывает к описанию перка
+     английский хвост `From the … perk group(s)` уже после мостика; хук на
+     `tooltip_events.onQueryUIPerkTooltipData` перед показом тултипа заменяет хвост русским
+     «Из группы(ы) навыков …» (`repararSufijos()`).
 3. **`pack/ui/mods/mod_sellswords_ru/msu_ru.js`** — значения enum-настроек MSU
    (`Enabled until destroyed`, `Disabled`, названия навыков в `SellswordsPerk`): их Rosetta
    не переводит, а менять значения в объектах нельзя (на них завязана логика SSU).
