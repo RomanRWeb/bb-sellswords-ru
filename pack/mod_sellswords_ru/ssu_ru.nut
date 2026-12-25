@@ -66,6 +66,7 @@ if (mod == null) return;
         this.actualizarDefs();
         this.sincronizarDefsLegends();
         this.instalarHooks();
+        try { ::logInfo("ssu_ru: bridge ready"); } catch (e) {}
     }
 
     // ---------- точный поиск с нормализацией переводов строк ----------
@@ -501,8 +502,9 @@ if (mod == null) return;
     function instalarCompatContratos() {
         local h = this.Mod;
         if (h == null) return;
+        // ВАЖНО: q в Modern Hooks — прокси, и `in q` не видит унаследованные методы,
+        // поэтому хуки ставим напрямую (Modern Hooks сам поднимается по цепочке наследования).
         h.hook("scripts/contracts/contracts/decisive_battle_contract", function (q) {
-            if (!("createScreens" in q) || typeof q.createScreens != "function") return;
             q.createScreens = @(__original) function () {
                 local ret = __original();
                 try { ::SsuRu.repararContratoDecisivo(this); } catch (e) {}
@@ -516,7 +518,6 @@ if (mod == null) return;
         if (h == null) return;
         // Перед отдачей тултипа перка чиним русские хвосты «Из групп(ы) навыков …».
         h.hook("scripts/ui/screens/tooltip/tooltip_events", function (q) {
-            if (!("onQueryUIPerkTooltipData" in q) || typeof q.onQueryUIPerkTooltipData != "function") return;
             q.onQueryUIPerkTooltipData = @(__original) function (_entityId, _perkId) {
                 try { ::SsuRu.repararSufijos(); } catch (e) {}
                 return __original(_entityId, _perkId);
