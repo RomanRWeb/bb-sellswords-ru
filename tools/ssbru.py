@@ -635,6 +635,28 @@ CORE_RU = [
     ("Basilisk Drone", "Василиск-трутень", "звери", ""),
     ("Bear", "Медведь", "звери", ""),
     ("Enraged Hyena", "Бешеная гиена", "звери", ""),
+    # --- Sellswords Updated ---
+    ("Sellsword", "Наёмник", "сущность", "как в Legends RU"),
+    ("Sellswords", "Наёмники", "сущность", ""),
+    ("Veteran Sellswords", "Ветераны-наёмники", "происхождение", "название происхождения SSU"),
+    ("Dryad", "Дриада", "сущность", ""),
+    ("Dryads", "Дриады", "сущность", ""),
+    ("The Lorekeeper", "Хранитель знаний", "происхождение", ""),
+    ("Lorekeeper", "Хранитель знаний", "сущность", ""),
+    ("The Old Swordmaster", "Старый мастер меча", "происхождение", ""),
+    ("The Blade", "Клинок", "происхождение", "прозвище героя-меченосца"),
+    ("Avatar", "Аватар", "механика", "лидер происхождения; если погибает — конец игры"),
+    ("Sequence", "Последовательность", "механика", "мутации от зелий анатома: Sequence: Alp"),
+    ("Strain", "Штамм", "механика", "вариант последовательности (Weak/Strong)"),
+    ("Kriegsgeist", "Кригсгейст", "сущность", ""),
+    ("Afarit", "Афарит", "сущность", ""),
+    ("Ifrit", "Ифрит", "сущность", ""),
+    ("Hashshashin", "Хашшашин", "сущность", ""),
+    ("Desperado", "Десперадо", "сущность", ""),
+    ("Arquebus", "Аркебуза", "предмет", ""),
+    ("Arquebusier", "Аркебузир", "сущность", ""),
+    ("Flintlock", "Флинтлок", "предмет", ""),
+    ("Kriegsmesser", "Кригсмессер", "предмет", ""),
 ]
 
 LISTA_RE = re.compile(r"Names|NameList|Mottos|Titles\b|\.extend\(\)|Array\.rand")
@@ -692,7 +714,14 @@ def cmd_glossary(args):
     # Наследуем весь глоссарий Legends RU (он лежит в glossary.tsv) и дополняем терминами SSU.
     res: dict[str, Termino] = dict(previos)
     for en, ru, cat, nota in CORE_RU:
-        res.setdefault(en, Termino(en, ru, cat, "", nota))
+        if en in res:
+            t = res[en]
+            if not t.ru:
+                t.ru = ru
+                if nota:
+                    t.nota = nota
+        else:
+            res[en] = Termino(en, ru, cat, "", nota)
     vistos = set()
     for b in load_corpus():
         if not es_termino(b) or b.en in vistos:
@@ -795,6 +824,15 @@ def cmd_split(args):
     if args.files:
         filtros = [s.strip().lower().replace("\\", "/") for s in args.files.split(",") if s.strip()]
         bs = [b for b in bs if any(f in b.file.replace("\\", "/").lower() for f in filtros)]
+    if args.exclude_files:
+        excl = [s.strip().lower().replace("\\", "/") for s in args.exclude_files.split(",") if s.strip()]
+        bs = [b for b in bs if not any(f in b.file.replace("\\", "/").lower() for f in excl)]
+    if args.context:
+        ctx_f = [s.strip() for s in args.context.split(",") if s.strip()]
+        bs = [b for b in bs if any(f in (b.contexto or "") for f in ctx_f)]
+    if args.exclude_context:
+        ctx_x = [s.strip() for s in args.exclude_context.split(",") if s.strip()]
+        bs = [b for b in bs if not any(f in (b.contexto or "") for f in ctx_x)]
     glosario = [t for t in leer_glosario(GLOSSARY) if t.ru]
     es_idx = es_index()
     from itertools import groupby
@@ -1009,6 +1047,12 @@ def cmd_merge(args):
             print(e)
         print(f"партия {nombre} отклонена: {len(errores)} ошибок; корпус не тронут")
         return 1
+    if getattr(args, "check", False):
+        bs_new = [x for x in nuevo if isinstance(x, Bloque)]
+        print(f"партия {nombre}: проверка пройдена; переведено {sum(1 for x in bs_new if get_field(x.texto, 'ru') or has_key(x.texto, 'plural'))}, "
+              f"дум {sum(1 for x in bs_new if '// DUDA:' in x.texto)}, "
+              f"игноров {len(nuevo) - len(bs_new)}, предупреждений {len(avisos)}")
+        return 0
     CORPUS.write_bytes(resultado.encode("utf-8"))
     bs_new = [x for x in nuevo if isinstance(x, Bloque)]
     print(f"партия {nombre} слита: переведено {sum(1 for x in bs_new if get_field(x.texto, 'ru') or has_key(x.texto, 'plural'))}, "
@@ -1222,12 +1266,16 @@ def main(argv=None):
     p.add_argument("--max-palabras", type=int, default=MAX_PALABRAS)
     p.add_argument("--out", default=None)
     p.add_argument("--files", default=None, help="только файлы, чей путь содержит одну из подстрок (через запятую)")
+    p.add_argument("--exclude-files", default=None, help="исключить файлы, чей путь содержит подстроку (через запятую)")
+    p.add_argument("--context", default=None, help="только пары, чей context содержит одну из подстрок (через запятую)")
+    p.add_argument("--exclude-context", default=None, help="исключить пары, чей context содержит подстроку (через запятую)")
     p.add_argument("--forzar", action="store_true")
     p.set_defaults(func=cmd_split)
 
     p = sub.add_parser("merge", help="проверить и влить партию N в корпус")
     p.add_argument("n", type=int)
     p.add_argument("--out", default=None)
+    p.add_argument("--check", action="store_true", help="только проверить партию, не меняя корпус")
     p.set_defaults(func=cmd_merge)
 
     p = sub.add_parser("dudas", help="список // DUDA: из партий")

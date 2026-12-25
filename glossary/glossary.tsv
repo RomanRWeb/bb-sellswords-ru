@@ -57,6 +57,7 @@ The Winter King	Зимний король	контракт	mod_legends\hooks\con
 Tooth and Tail	Зуб и хвост	контракт	mod_legends\hooks\contracts\contracts\roaming_beasts_contract.nut	
 Treasury Transfer	Перевозка казны	контракт	scripts\contracts\contracts\legend_deliver_money_contract.nut	
 Wildlings at the Gates	Дикари у ворот	контракт	mod_legends\hooks\contracts\contracts\drive_away_barbarians_contract.nut	
+Avatar	Аватар	механика		лидер происхождения; если погибает — конец игры
 Background	Предыстория	механика		подсказка: «Предыстория: Летописец»
 Body armor	Доспех, броня	механика		вместе «броня и шлем»
 Bow Mastery	Мастер лука	механика		
@@ -76,6 +77,8 @@ Perk	Навык	механика		как в data_014; Perk tree — «дерев
 Perk tree	Дерево навыков	механика		
 Polearm Mastery	Мастер древкового оружия	механика		
 Ranged Defense	Защита в дальнем бою	механика		предлог обязателен
+Sequence	Последовательность	механика		мутации от зелий анатома: Sequence: Alp
+Strain	Штамм	механика		вариант последовательности (Weak/Strong)
 Bold	Непоколебим	мораль		
 Breaking	Сломлен	мораль		
 Confident	Решителен	мораль		
@@ -116,7 +119,7 @@ Apotheosis	Апофеоз	общее	mod_legends\!!config\effects_defs.nut
 Armored Wardog	Бронированный боевой пёс	общее	scripts\crafting\blueprints\unused\legend_armored_dog_blueprint.nut	
 Armored Warhound	Бронированная боевая собака	общее	scripts\crafting\blueprints\unused\legend_armored_hound_blueprint.nut	
 Armors	Доспехи	общее	mod_legends\config\world_economy.nut	
-Arquebus		общее	mod_sellswords\strings.nut	
+Arquebus	Аркебуза	общее	mod_sellswords\strings.nut	
 Arquebusier's Cap		общее	mod_sellswords\strings.nut	
 Ascendant Flesh	Возвысившаяся плоть	общее	mod_legends\!!config\effects_defs.nut	
 Assassin	Убийца	общее	mod_legends\!!config\backgrounds_defs.nut	
@@ -219,7 +222,7 @@ Drink or Give Liquor	Выпить или дать крепкий алкогол�
 Drink or Give Mead	Выпить или дать медовуху	общее	mod_legends\!!config\actives_defs.nut	
 Drink or Give Wine	Выпить или дать вино	общее	mod_legends\!!config\actives_defs.nut	
 Dry Herbs	Сухие травы	общее	mod_legends\config\z_legends_camp_gathering_target_defs.nut	
-Dryad		общее	mod_sellswords\strings.nut	
+Dryad	Дриада	общее	mod_sellswords\strings.nut	
 Dryad Antler Whip		общее	mod_sellswords\strings.nut	
 Dryad Archer		общее	mod_sellswords\strings.nut	
 Dryad Archer's Helm		общее	mod_sellswords\strings.nut	
@@ -383,7 +386,7 @@ Kinetic Coating	Кинетическое покрытие	общее	mod_legends
 King's Guard	Королевский гвардеец	общее	mod_legends\!!config\backgrounds_defs.nut	
 Kraken	Кракен	общее	mod_legends\hooks\config\spawnlist_beasts.nut	
 Kraken Horn Plate	Пластина из рога кракена	общее	scripts\crafting\blueprints\legend_horn_plate_blueprint.nut	
-Kriegsgeist		общее	mod_sellswords\strings.nut	
+Kriegsgeist	Кригсгейст	общее	mod_sellswords\strings.nut	
 Launch Blessed Water	Метнуть святую воду	общее	mod_legends\!!config\actives_defs.nut	
 Lead Shot		общее	mod_sellswords\strings.nut	
 Legate	Легат	общее	mod_legends\!!config\backgrounds_defs.nut	
@@ -400,7 +403,7 @@ Locking Joints	Фиксация суставов	общее	mod_legends\!!config
 Loose Stone	Отдельный камень	общее	mod_legends\!!config\actives_defs.nut	
 Looted Plate Armor		общее	mod_sellswords\strings.nut	
 Looted Scale Armor		общее	mod_sellswords\strings.nut	
-Lorekeeper		общее	mod_sellswords\strings.nut	
+Lorekeeper	Хранитель знаний	общее	mod_sellswords\strings.nut	
 Lorekeeper's Headpiece		общее	mod_sellswords\strings.nut	
 Lorekeeper's Rib Bone	Ребро хранителя знаний	общее	mod_legends\!!config\effects_defs.nut	
 Lorekeeper's Shawl		общее	mod_sellswords\strings.nut	
@@ -606,11 +609,11 @@ Taking Aim		общее	mod_sellswords\strings.nut
 Taunting	Провокация	общее	mod_legends\!!config\effects_defs.nut	
 Terror	Ужас	общее	mod_legends\!!config\actives_defs.nut	
 The Black Book	Чёрная книга	общее	mod_legends\!!config\actives_defs.nut	
-The Blade		общее	mod_sellswords\strings.nut	
+The Blade	Клинок	общее	mod_sellswords\strings.nut	прозвище героя-меченосца
 The Danse Macabre		общее	mod_sellswords\strings.nut	
 The Dread		общее	mod_sellswords\strings.nut	
-The Lorekeeper		общее	mod_sellswords\strings.nut	
-The Old Swordmaster		общее	mod_sellswords\strings.nut	
+The Lorekeeper	Хранитель знаний	общее	mod_sellswords\strings.nut	
+The Old Swordmaster	Старый мастер меча	общее	mod_sellswords\strings.nut	
 The Third Eye	Третий глаз	общее	mod_legends\!!config\effects_defs.nut	
 Thick Skin	Толстая кожа	общее	mod_legends\!!config\effects_defs.nut	
 Thief	Вор	общее	mod_legends\!!config\backgrounds_defs.nut	
@@ -655,7 +658,7 @@ Use Redback Poison	Использовать яд красного паука	о�
 Vampires	Вампиры	общее	mod_legends\hooks\config\spawnlist_undead.nut	
 Vengeance!	Месть!	общее	mod_legends\!!config\effects_defs.nut	
 Veteran Sellsword		общее	mod_sellswords\strings.nut	
-Veteran Sellswords		общее	mod_sellswords\strings.nut	
+Veteran Sellswords	Ветераны-наёмники	общее	mod_sellswords\strings.nut	название происхождения SSU
 Visions	Видения	общее	mod_legends\!!config\effects_defs.nut	
 Wail	Вопль	общее	mod_legends\!!config\actives_defs.nut	
 Wailing Strike		общее	mod_sellswords\strings.nut	
@@ -1020,6 +1023,7 @@ Flash Pot	Слепящий горшок	предмет	mod_legends\hooks\items\t
 Flash Pot (Used)	Слепящий горшок (использован)	предмет	mod_legends\hooks\items\tools\daze_bomb_item.nut	
 Flask of Heartwood Sap	Фляга с соком сердцевинного дерева	предмет	scripts\items\accessory\legend_heartwood_sap_flask_item.nut	
 Flask of Stollwurm Blood	Фляга с кровью штолльвурма	предмет	scripts\items\accessory\legend_stollwurm_blood_flask_item.nut	
+Flintlock	Флинтлок	предмет		
 Folly's Friend	Друг глупости	предмет	mod_legends\!!config\item_names.nut	
 Fool's Crown	Корона глупца	предмет	mod_legends\!!config\item_names.nut	
 Fragmentation	Фрагментация	предмет	mod_legends\!!config\item_names.nut	
@@ -1108,6 +1112,7 @@ Knighthood	Рыцарство	предмет	mod_legends\!!config\item_names.nut
 Kopis	Копис	предмет	scripts\items\weapons\ancient\legend_kopis.nut	
 Kraken Pauldrons	Наплечники кракена	предмет	scripts\items\legend_armor\armor_upgrades\legend_armor_pauldrons_kraken.nut	
 Kraken Shield	Щит кракена	предмет	scripts\items\shields\special\legend_craftable_kraken_shield.nut	
+Kriegsmesser	Кригсмессер	предмет		
 Large Cart	Большая телега	предмет	scripts\items\spawns\legend_cart_large_item.nut	
 Last Gasp	Последний вздох	предмет	mod_legends\!!config\item_names.nut	
 Leather Neckguard	Кожаный шейный щиток	предмет	scripts\items\legend_armor\armor_upgrades\legend_leather_neckguard_upgrade.nut	
@@ -1440,10 +1445,12 @@ Surgeon's Table	Стол хирурга	спутник	scripts\retinue\followers
 Training Dummies	Тренировочные чучела	спутник	mod_legends\hooks\retinue\followers\drill_sergeant_follower.nut	
 Triage Table	Сортировочный стол	спутник	mod_legends\hooks\retinue\followers\surgeon_follower.nut	
 Watcher's Totem	Тотем наблюдателя	спутник	mod_legends\hooks\retinue\followers\scout_follower.nut	
+Afarit	Афарит	сущность		
 Ancient Gladiator	Древний гладиатор	сущность	mod_legends\!!config\_global.nut	
 Ancient Gladiators	Древние гладиаторы	сущность	mod_legends\!!config\_global.nut	
 Ancient Pyramid	Древняя пирамида	сущность	scripts\entity\world\locations\legendary\legend_mummy_location.nut	
 Armored Sighthound	Бронированная борзая	сущность	mod_legends\!!config\_global.nut	
+Arquebusier	Аркебузир	сущность		
 Bandit Executioner	Бандит-палач	сущность	mod_legends\!!config\_global.nut	
 Bandit Executioners	Бандиты-палачи	сущность	mod_legends\!!config\_global.nut	
 Bandit Outrider	Бандит-дозорный	сущность	mod_legends\!!config\_global.nut	
@@ -1475,9 +1482,11 @@ Cats	Коты	сущность	mod_legends\!!config\_global.nut
 Commanders Tent	Шатёр командира	сущность	scripts\entity\world\camp\buildings\commander_building.nut	
 Demon Alp	Демон-альп	сущность	mod_legends\!!config\_global.nut	
 Demon Alps	Демоны-альпы	сущность	mod_legends\!!config\_global.nut	
+Desperado	Десперадо	сущность		
 Direwolf Rider	Наездник на лютоволке	сущность	mod_legends\!!config\_global.nut	
 Direwolf Riders	Наездники на лютоволках	сущность	mod_legends\!!config\_global.nut	
 Disguised Bandit	Переодетый бандит	сущность	scripts\entity\tactical\enemies\legend_bandit_raider_wolf.nut	
+Dryads	Дриады	сущность		
 Elite Footman	Элитный пехотинец	сущность	mod_legends\!!config\_global.nut	
 Elite Footmen	Элитные пехотинцы	сущность	mod_legends\!!config\_global.nut	
 Embalmed Noble	Бальзамированный дворянин	сущность	mod_legends\!!config\_global.nut	
@@ -1532,6 +1541,7 @@ Goblin Witchdoctor	Гоблин-колдун	сущность	mod_legends\!!conf
 Goblin Witchdoctors	Гоблины-колдуны	сущность	mod_legends\!!config\_global.nut	
 Halberdier	Алебардист	сущность	mod_legends\!!config\_global.nut	
 Halberdiers	Алебардисты	сущность	mod_legends\!!config\_global.nut	
+Hashshashin	Хашшашин	сущность		
 Heartwood Sapling	Могучий отросток	сущность	mod_legends\!!config\_global.nut	
 Heartwood Saplings	Могучие отростки	сущность	mod_legends\!!config\_global.nut	
 Heartwood Schrat	Могучий леший	сущность	mod_legends\!!config\_global.nut	
@@ -1542,6 +1552,7 @@ Horse	Лошадь	сущность	mod_legends\!!config\_global.nut
 Horses	Лошади	сущность	mod_legends\!!config\_global.nut	
 Höllenhund	Хёлленхунд	сущность	mod_legends\!!config\_global.nut	
 Höllenhunds	Хёлленхунды	сущность	mod_legends\!!config\_global.nut	
+Ifrit	Ифрит	сущность		
 Infected Bandit	Заражённый бандит	сущность	mod_legends\!!config\_global.nut	
 Kitchen	Кухня	сущность	scripts\entity\world\camp\buildings\kitchen_building.nut	
 Manhunter	Охотник за головами	сущность	mod_legends\!!config\_global.nut	
@@ -1583,6 +1594,8 @@ Rock Unholds	Каменные тролли	сущность	mod_legends\!!config
 Royal Guard	Королевский гвардеец	сущность	mod_legends\!!config\_global.nut	
 Royal Guards	Королевские гвардейцы	сущность	mod_legends\!!config\_global.nut	
 Salvage Tent	Шатёр разборки	сущность	scripts\entity\world\camp\buildings\workshop_building.nut	
+Sellsword	Наёмник	сущность		как в Legends RU
+Sellswords	Наёмники	сущность		
 Sighthound	Борзая	сущность	mod_legends\!!config\_global.nut	
 Sighthounds	Борзые	сущность	mod_legends\!!config\_global.nut	
 Skin Ghouls	Бледные упыри	сущность	mod_legends\!!config\_global.nut	

@@ -12,10 +12,7 @@ else if (::Hooks.SQClass.ModVersion(::Rosetta.Version) < ::Hooks.SQClass.ModVers
 local pairs = [
     // FILE: mod_sellswords\config\ssu_a_skill_defs.nut
     // context: ::Legends.Effects.addEffectDefObjects().SsuNecroAlchemy.Type
-    {
-        en = "special"
-        ru = ""
-    }
+    // en = "special"  // внутренний тип def-объекта
     // FILE: mod_sellswords\config\ssu_a_spawn_troops.nut
     // context: ::Const.World.Spawn.Troops.SsuBarbarianKing.NameList
     {
@@ -34,10 +31,7 @@ local pairs = [
     }
     // FILE: mod_sellswords\config\ssu_armors.nut
     // context: ::Const.LegendMod.ArmorObjs.extend().ID
-    {
-        en = "apron"
-        ru = ""
-    }
+    // en = "apron"  // внутренний идентификатор
     // FILE: mod_sellswords\config\ssu_dryad_sprite_table.nut
     // context: ::Const.Dryad.AffectedSprites
     {
@@ -113,70 +107,31 @@ local pairs = [
     }
     // FILE: mod_sellswords\config\ssu_sequence_logic.nut
     // context: ::SSU.Sequences.alp.Flag
-    {
-        en = "alp"
-        ru = ""
-    }
+    // en = "alp"  // внутренний флаг Sequence
     // context: ::SSU.Sequences.basilisk.Flag
-    {
-        en = "basilisk"
-        ru = ""
-    }
+    // en = "basilisk"  // внутренний флаг Sequence
     // context: ::SSU.Sequences.direwolf.Flag
-    {
-        en = "direwolf"
-        ru = ""
-    }
+    // en = "direwolf"  // внутренний флаг Sequence
     // context: ::SSU.Sequences.ghoul.Flag
-    {
-        en = "ghoul"
-        ru = ""
-    }
+    // en = "ghoul"  // внутренний флаг Sequence
     // context: ::SSU.Sequences.goblin.Flag
-    {
-        en = "goblin"
-        ru = ""
-    }
+    // en = "goblin"  // внутренний флаг Sequence
     // context: ::SSU.Sequences.hyena.Flag
-    {
-        en = "hyena"
-        ru = ""
-    }
+    // en = "hyena"  // внутренний флаг Sequence
     // context: ::SSU.Sequences.orc.Flag
-    {
-        en = "orc"
-        ru = ""
-    }
+    // en = "orc"  // внутренний флаг Sequence
     // context: ::SSU.Sequences.schrat.Flag
-    {
-        en = "schrat"
-        ru = ""
-    }
+    // en = "schrat"  // внутренний флаг Sequence
     // context: ::SSU.Sequences.serpent.Flag
-    {
-        en = "serpent"
-        ru = ""
-    }
+    // en = "serpent"  // внутренний флаг Sequence
     // context: ::SSU.Sequences.spider.Flag
-    {
-        en = "spider"
-        ru = ""
-    }
+    // en = "spider"  // внутренний флаг Sequence
     // context: ::SSU.Sequences.unhold.Flag
-    {
-        en = "unhold"
-        ru = ""
-    }
+    // en = "unhold"  // внутренний флаг Sequence
     // context: ::SSU.Sequences.vampire.Flag
-    {
-        en = "vampire"
-        ru = ""
-    }
+    // en = "vampire"  // внутренний флаг Sequence
     // context: ::SSU.Sequences.wurm.Flag
-    {
-        en = "wurm"
-        ru = ""
-    }
+    // en = "wurm"  // внутренний флаг Sequence
     // context: ::SSU.checkSequence.::Legends.addFallen()
     {
         en = "Their mutations went out of control."
@@ -206,31 +161,19 @@ local pairs = [
     }
     // FILE: mod_sellswords\config\ssu_z_spawnlist_units.nut
     // context: ::Const.World.Spawn.Ssucrthieves.Name
-    {
-        en = "Ssucrthieves"
-        ru = ""
-    }
+    // en = "Ssucrthieves"  // внутреннее имя списка спавна
     // context: ::Const.World.Spawn.Manhunters.Name
     {
         en = "Manhunters"
         ru = "Охотники за головами"
     }
     // context: ::Const.World.Spawn.SsuSAEbandits.Name
-    {
-        en = "SsuSAEbandits"
-        ru = ""
-    }
+    // en = "SsuSAEbandits"  // внутреннее имя списка спавна
     // context: ::Const.World.Spawn.SsuSAEassasins.Name
-    {
-        en = "SsuSAEassasins"
-        ru = ""
-    }
+    // en = "SsuSAEassasins"  // внутреннее имя списка спавна
     // FILE: mod_sellswords\hook_helper.nut
     // context: ::SSU.HookHelper.hookSpecificItemSkill._skill.hardReset()
-    {
-        en = "Container"
-        ru = ""
-    }
+    // en = "Container"  // имя слота (hardReset)
     // FILE: mod_sellswords\hooks\ai\world\orders\mercenary_order.nut
     // context: mercenary_order.q.onExecute._entity.setOrders()
     {
@@ -281,45 +224,21 @@ local pairs = [
     }
     // FILE: mod_sellswords\hooks\config\strings.nut
     // context: ::Const.Strings.PerkDescription.SpecMace.::MSU.String.replace()
-    {
-        en = "now has [color=%positive%]75%[/color] to apply"
-        ru = ""
-    }
+    // en = "now has [color=%positive%]75%[/color] to apply"  // фрагмент замены MSU.String.replace (не самостоятельный текст)
     // context: ::Const.Strings.PerkDescription.SpecMace.::MSU.String.replace()
-    {
-        en = "now has [color=%positive%]35%[/color] chance to apply"
-        ru = ""
-    }
+    // en = "now has [color=%positive%]35%[/color] chance to apply"  // фрагмент замены MSU.String.replace (не самостоятельный текст)
     // context: ::Const.Strings.PerkDescription[s].::MSU.String.replace()
-    {
-        en = "no longer has a penalty"
-        ru = ""
-    }
+    // en = "no longer has a penalty"  // фрагмент замены MSU.String.replace (не самостоятельный текст)
     // context: ::Const.Strings.PerkDescription[s].::MSU.String.replace()
-    {
-        en = "has a reduced penalty"
-        ru = ""
-    }
+    // en = "has a reduced penalty"  // фрагмент замены MSU.String.replace (не самостоятельный текст)
     // context: ::Const.Strings.PerkDescription[s].::MSU.String.replace()
-    {
-        en = "no longer have a penalty"
-        ru = ""
-    }
+    // en = "no longer have a penalty"  // фрагмент замены MSU.String.replace (не самостоятельный текст)
     // context: ::Const.Strings.PerkDescription[s].::MSU.String.replace()
-    {
-        en = "have a reduced penalty"
-        ru = ""
-    }
+    // en = "have a reduced penalty"  // фрагмент замены MSU.String.replace (не самостоятельный текст)
     // context: ::Const.Strings.PerkDescription.Nimble.::MSU.String.replace()
-    {
-        en = "from body and head armor above 15."
-        ru = ""
-    }
+    // en = "from body and head armor above 15."  // фрагмент замены MSU.String.replace (не самостоятельный текст)
     // context: ::Const.Strings.PerkDescription.Nimble.::MSU.String.replace()
-    {
-        en = "from body and head armor above 15, and is gone at 20."
-        ru = ""
-    }
+    // en = "from body and head armor above 15, and is gone at 20."  // фрагмент замены MSU.String.replace (не самостоятельный текст)
     // FILE: mod_sellswords\hooks\config\z_perks_tree_magic.nut
     // context: ::Const.Perks.DryadShamanTree.Descriptions
     {
@@ -368,15 +287,9 @@ local pairs = [
     }
     // FILE: mod_sellswords\hooks\contracts\contracts\conquer_holy_site_contract.nut
     // context: conquer_holy_site_contract.q.createStates.state.onDestinationAttacked.Contract.setScreen()
-    {
-        en = "Mercenaries1"
-        ru = ""
-    }
+    // en = "Mercenaries1"  // идентификатор экрана/варианта
     // context: conquer_holy_site_contract.q.createStates.state.onDestinationAttacked.Contract.setScreen()
-    {
-        en = "Attacking"
-        ru = ""
-    }
+    // en = "Attacking"  // идентификатор экрана/варианта
     // context: conquer_holy_site_contract.q.spawnAlly.party.f.spawnEntity()
     {
         // party = f.spawnEntity(tiles[0].Tile, candidates[this.Math.rand(0, candidates.len() - 1)].getNameOnly() + " Company", true, this.Const.World.Spawn.Noble, 170 * this.getDifficultyMult() * this.getScaledDifficultyMult());
@@ -437,20 +350,11 @@ local pairs = [
     }
     // FILE: mod_sellswords\hooks\contracts\contracts\deliver_item_contract.nut
     // context: deliver_item_contract.q.createStates.state.update.Contract.setScreen()
-    {
-        en = "Success2"
-        ru = ""
-    }
+    // en = "Success2"  // идентификатор экрана/варианта
     // context: deliver_item_contract.q.createStates.state.update.Contract.setScreen()
-    {
-        en = "Success1"
-        ru = ""
-    }
+    // en = "Success1"  // идентификатор экрана/варианта
     // context: deliver_item_contract.q.createStates.state.update.Contract.setScreen()
-    {
-        en = "Thieves1"
-        ru = ""
-    }
+    // en = "Thieves1"  // идентификатор экрана/варианта
     // context: deliver_item_contract.q.createScreens.::SSU.HookHelper.getOptionInEventScreen()
     {
         en = "If you want it, come and take it!"
@@ -506,30 +410,18 @@ local pairs = [
     }
     // FILE: mod_sellswords\hooks\contracts\contracts\hold_chokepoint_contract.nut
     // context: hold_chokepoint_contract.q.createStates.state.update.Contract.setScreen()
-    {
-        en = "Failure"
-        ru = ""
-    }
+    // en = "Failure"  // идентификатор экрана/варианта
     // context: hold_chokepoint_contract.q.createStates.state.update.Contract.setScreen()
-    {
-        en = "Waiting1"
-        ru = ""
-    }
+    // en = "Waiting1"  // идентификатор экрана/варианта
     // context: hold_chokepoint_contract.q.createStates.state.update.Contract.setScreen()
-    {
-        en = "Waiting2"
-        ru = ""
-    }
+    // en = "Waiting2"  // идентификатор экрана/варианта
     // context: hold_chokepoint_contract.q.createStates.state.update.Contract.setScreen()
     {
         en = "Victory"
         ru = "Победа"
     }
     // context: hold_chokepoint_contract.q.createStates.state.update.Contract.setScreen()
-    {
-        en = "Ultimatum1"
-        ru = ""
-    }
+    // en = "Ultimatum1"  // идентификатор экрана/варианта
     // context: hold_chokepoint_contract.q.createStates.state.update.party.enemyNobleHouse.spawnEntity()
     {
         // party = enemyNobleHouse.spawnEntity(tiles[0].Tile, candidates[this.Math.rand(0, candidates.len() - 1)].getName() + " Company", true, this.Const.World.Spawn.Noble, (this.Math.rand(100, 120) + this.Flags.get("Wave") * 10 + (this.Flags.get("IsAlliedReinforcements") ? 50 : 0)) * this.Contract.getDifficultyMult() * this.Contract.getScaledDifficultyMult());
@@ -577,10 +469,7 @@ local pairs = [
         ru = ""
     }
     // context: privateering_contract.q.createStates.state.start.Contract.setScreen()
-    {
-        en = "Intro"
-        ru = ""
-    }
+    // en = "Intro"  // идентификатор экрана/варианта
     // context: privateering_contract.q.createStates.state.start.Contract.setScreen()
     {
         en = "Task"
@@ -683,10 +572,7 @@ local pairs = [
         ru = ""
     }
     // context: root_out_undead_contract.q.createScreens.::SSU.HookHelper.getOptionInEventScreen("After them!",screen).getResult.party.World.FactionManager.getFaction(camp.getFaction()).spawnEntity()
-    {
-        en = "Necromancers"
-        ru = ""
-    }
+    // en = "Necromancers"  // идентификатор экрана/варианта
     // FILE: mod_sellswords\hooks\contracts\contracts\siege_fortification_contract.nut
     // context: siege_fortification_contract.q.createScreens.::SSU.HookHelper.getOptionInEventScreen()
     {
@@ -13594,10 +13480,7 @@ local pairs = [
         ru = ""
     }
     // context: ssu_destroy_rebellions_contract.createStates.m.States.push().ID
-    {
-        en = "Offer"
-        ru = ""
-    }
+    // en = "Offer"  // внутренний идентификатор
     // context: ssu_destroy_rebellions_contract.createStates.m.States.push().start.Contract.m.BulletpointsObjectives
     {
         en = "Beat down the uprising of the rebellions at %townname% and its outskirts"
@@ -13609,15 +13492,9 @@ local pairs = [
         ru = ""
     }
     // context: ssu_destroy_rebellions_contract.createStates.m.States.push().ID
-    {
-        en = "Running"
-        ru = ""
-    }
+    // en = "Running"  // внутренний идентификатор
     // context: ssu_destroy_rebellions_contract.createStates.m.States.push().update.Contract.setScreen()
-    {
-        en = "Militia1"
-        ru = ""
-    }
+    // en = "Militia1"  // идентификатор экрана/варианта
     // context: ssu_destroy_rebellions_contract.createStates.m.States.push().start.Contract.m.BulletpointsObjectives
     {
         // "Return to " + this.Contract.m.Home.getName()
@@ -13626,10 +13503,7 @@ local pairs = [
         ru = ""
     }
     // context: ssu_destroy_rebellions_contract.createStates.m.States.push().update.Contract.setScreen()
-    {
-        en = "Failure1"
-        ru = ""
-    }
+    // en = "Failure1"  // идентификатор экрана/варианта
     // context: ssu_destroy_rebellions_contract.createScreens.m.Screens.push().Options.getResult.World.FactionManager.getFaction(this.Contract.getFaction()).addPlayerRelation()
     {
         // this.World.FactionManager.getFaction(this.Contract.getFaction()).addPlayerRelation(this.Const.World.Assets.RelationNobleContractSuccess, "Defended " + this.Flags.get("ObjectiveName") + " against rebellions");
@@ -13708,10 +13582,7 @@ local pairs = [
         ru = ""
     }
     // context: ssu_explore_treasures_contract.createScreens.m.Screens.push().ID
-    {
-        en = "Approaching"
-        ru = ""
-    }
+    // en = "Approaching"  // внутренний идентификатор
     // context: ssu_explore_treasures_contract.createScreens.m.Screens.push().Options.getResult.World.FactionManager.getFaction(this.Contract.getFaction()).addPlayerRelation()
     {
         en = "Procured an artifact important for the war effort"
@@ -13744,12 +13615,7 @@ local pairs = [
     }
     // FILE: scripts\contracts\contracts\ssu_purge_infection_contract.nut
     // context: ssu_purge_infection_contract.create.logDebug()
-    {
-        // this.logDebug("------raze_attached_location_contract getAttachedLocations's nunm: " + s.getAttachedLocations().len());
-        mode = "pattern"
-        en = "------raze_attached_location_contract getAttachedLocations's nunm: <s.getAttachedLocations().len()>"
-        ru = ""
-    }
+    // en = "------raze_attached_location_contract getAttachedLocations's nunm: <s.getAttachedLocations().len()>"  // отладочный лог
     // context: ssu_purge_infection_contract.create.m.DescriptionTemplates
     {
         // "A plague has taken hold at %s, and those it kills do not stay down.",
@@ -13805,10 +13671,7 @@ local pairs = [
         ru = ""
     }
     // context: ssu_purge_infection_contract.createStates.m.States.push().update.Contract.setScreen()
-    {
-        en = "Done"
-        ru = ""
-    }
+    // en = "Done"  // идентификатор экрана/варианта
     // context: ssu_purge_infection_contract.createStates.m.States.push().onDestinationAttacked.p.CombatID
     {
         en = "PURGEEE"
@@ -13836,10 +13699,7 @@ local pairs = [
     }
     // FILE: scripts\encounters\events\ssu_anatomist_recruit_encounter.nut
     // context: ssu_anatomist_recruit_encounter.createScreens.m.Screens.push().ID
-    {
-        en = "A"
-        ru = ""
-    }
+    // en = "A"  // внутренний идентификатор
     // context: ssu_anatomist_recruit_encounter.createScreens.m.Screens.push().Options.getResult
     {
         en = "B"
@@ -13970,19 +13830,9 @@ local pairs = [
     }
     // FILE: scripts\entity\tactical\ssu_necro_undead_player.nut
     // context: ssu_necro_undead_player.kill.logDebug()
-    {
-        // this.logDebug(this.getName() + " has fallen and can\'t get up.");
-        mode = "pattern"
-        en = "<this.getName()> has fallen and can't get up."
-        ru = ""
-    }
+    // en = "<this.getName()> has fallen and can't get up."  // отладочный лог
     // context: ssu_necro_undead_player.kill.logDebug()
-    {
-        // this.logDebug(this.getName() + " has died.");
-        mode = "pattern"
-        en = "<this.getName()> has died."
-        ru = ""
-    }
+    // en = "<this.getName()> has died."  // отладочный лог
     // context: ssu_necro_undead_player.kill.bro.worsenMood()
     {
         // bro.worsenMood(0.5, this.getName() + " died in battle");
@@ -14196,10 +14046,7 @@ local pairs = [
     }
     // FILE: scripts\events\events\ssu_volunteer_event.nut
     // context: ssu_volunteer_event.create.m.Screens.push().ID
-    {
-        en = "Nobles"
-        ru = ""
-    }
+    // en = "Nobles"  // внутренний идентификатор
     // context: ssu_volunteer_event.create.m.Screens.push().Options.getResult._event.m.Dude.worsenMood()
     {
         en = "Lost a battle and was taken a captive"
