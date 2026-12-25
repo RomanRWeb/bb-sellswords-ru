@@ -294,8 +294,8 @@ if (mod == null) return;
             sufijo = "[color=#0b0084]Из группы навыков '" + ru[0] + "'[/color]";
         else
             sufijo = "[color=#0b0084]Из групп навыков: " + lista + "[/color]";
-        local base = this.quitarSufijosRusos(this.recorta(_texto.slice(0, i)));
-        return base + "\n" + sufijo;
+        local cuerpo = this.quitarSufijosRusos(this.recorta(_texto.slice(0, i)));
+        return cuerpo + "\n" + sufijo;
     }
 
     // Вызывается лениво перед показом тултипа перка: к этому моменту Legends afterHooks
