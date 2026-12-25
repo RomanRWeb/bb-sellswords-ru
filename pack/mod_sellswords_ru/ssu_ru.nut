@@ -366,7 +366,17 @@ if (mod == null) return;
         foreach (clave, _v in ::SSU.Strings.PerkDescriptions) claves.push(clave);
         foreach (clave in this.ClavesReemplazadas) claves.push(clave);
         this.Llamadas++;
-        if (this.Llamadas <= 2) this.anotar("repararSufijos call #" + this.Llamadas + ", keys=" + claves.len());
+        if (this.Llamadas <= 2) {
+            this.anotar("repararSufijos call #" + this.Llamadas + ", keys=" + claves.len());
+            if ("Indomitable" in ::Const.Strings.PerkDescription)
+                this.anotar("Indomitable Const: " + this.cola(::Const.Strings.PerkDescription["Indomitable"], 260));
+            foreach (def in ::Const.Perks.PerkDefObjects) {
+                if (("Const" in def) && typeof def.Const == "string" && def.Const == "Indomitable" && ("Tooltip" in def))
+                    this.anotar("Indomitable def: " + this.cola(def.Tooltip, 260));
+            }
+            if (("Legends" in getroottable()) && ("Perks" in ::Legends) && ("PerkToPerkGroupMap" in ::Legends.Perks))
+                this.anotar("PerkToPerkGroupMap entries: " + ::Legends.Perks.PerkToPerkGroupMap.len());
+        }
         foreach (clave in claves) {
             if (!(clave in ::Const.Strings.PerkDescription)) continue;
             local actual = ::Const.Strings.PerkDescription[clave];
