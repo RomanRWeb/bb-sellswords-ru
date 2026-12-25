@@ -9,8 +9,8 @@
 //     sequence-предметы и динамические обращения ::SSU.Strings["ssu_sequence_" + ...];
 //  2) переносит перевод в производные данные, которые SSU уже успела скопировать при загрузке:
 //     ::Const.Strings.EntityName/EntityNamePlural, ::Const.Strings.PerkName/PerkDescription
-//     для SSU-навыков и переписанных SSU описаний существующих навыков, затем
-//     ::SSU.refreshStrings();
+//     для SSU-навыков и переписанных SSU описаний существующих навыков, затем Name/Tooltip
+//     в ::Const.Perks.PerkDefObjects (свою ::SSU.refreshStrings() звать нельзя — падает);
 //  3) отдельно патчит описания Legends/ванили, которые SSU меняет через
 //     MSU.String.replace (SpecAxe/SpecHammer/SpecMace/SpecPolearm/SpecSpear/Nimble) —
 //     для них в корпусе лежат полные пары под изменённый английский текст.
@@ -76,7 +76,9 @@ if (!("SSU" in getroottable)) return;
     function sincronizarPerks() {
         if (!("PerkDescriptions" in ::SSU.Strings)) return;
         foreach (clave, _valor in ::SSU.Strings.PerkDescriptions) {
-            if (clave in ::Const.Strings.PerkName) {
+            // Имена SSU меняет только у своих навыков (Ssu*) и у SpecCrossbow;
+            // остальные имена существующих навыков не трогаем.
+            if ((clave.find("Ssu") == 0 || clave == "SpecCrossbow") && (clave in ::Const.Strings.PerkName)) {
                 local actual = ::Const.Strings.PerkName[clave];
                 local tr = this.tr(actual);
                 if (tr != actual) ::Const.Strings.PerkName[clave] = tr;
@@ -102,10 +104,26 @@ if (!("SSU" in getroottable)) return;
         }
     }
 
-    // Прописываем переведённые PerkName/PerkDescription в PerkDefObjects (Name/Tooltip)
-    // и ещё раз синхронизируем EntityName — той же логикой, что и ::SSU.refreshStrings().
+    // Прописываем переведённые Name/Tooltip в PerkDefObjects. Свою ::SSU.refreshStrings()
+    // звать нельзя: она падает на строковом ::SSU.Strings.Entity.SsuFrozenMadman
+    // (в ::Const.EntityType такого ключа нет), поэтому логика повторена с проверками.
     function actualizarDefs() {
-        if ("refreshStrings" in ::SSU) ::SSU.refreshStrings();
+        local defs = ::Const.Perks.PerkDefObjects;
+        foreach (clave, _valor in ::SSU.Strings.PerkDescriptions) {
+            local nombre = null;
+            local tooltip = null;
+            if ((clave.find("Ssu") == 0 || clave == "SpecCrossbow") && (clave in ::Const.Strings.PerkName))
+                nombre = ::Const.Strings.PerkName[clave];
+            if (clave in ::Const.Strings.PerkDescription)
+                tooltip = ::Const.Strings.PerkDescription[clave];
+            if (nombre == null && tooltip == null) continue;
+            foreach (def in defs) {
+                if (!("Const" in def)) continue;
+                if (def.Const != clave) continue;
+                if (nombre != null && ("Name" in def)) def.Name = nombre;
+                if (tooltip != null && ("Tooltip" in def)) def.Tooltip = tooltip;
+            }
+        }
     }
 }
 

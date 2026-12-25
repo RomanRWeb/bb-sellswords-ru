@@ -47,10 +47,13 @@
      `::Rosetta.maps[lang].strs` (без шаблонных правил!). Это закрывает `::SSU.text`-шаблоны
      с `{1}/{2}` (перевод до подстановки аргументов), sequence-предметы, динамические ключи;
    - переносит перевод в `::Const.Strings.EntityName/Plural` из `::SSU.Strings.Entity`;
-   - переводит `::Const.Strings.PerkName/PerkDescription` для ключей `::SSU.Strings.PerkDescriptions`
+   - переводит `::Const.Strings.PerkName` (только `Ssu*` и `SpecCrossbow`) и
+     `::Const.Strings.PerkDescription` для ключей `::SSU.Strings.PerkDescriptions`
      (60 новых `Ssu*` + ~44 переписанных описания Legends) и 6 описаний, которые SSU правит через
      `MSU.String.replace` (`SpecAxe/SpecHammer/SpecMace/SpecPolearm/SpecSpear/Nimble`);
-   - вызывает `::SSU.refreshStrings()`, чтобы `PerkDefObjects` получили русские Name/Tooltip.
+   - сам прописывает русские `Name`/`Tooltip` в `::Const.Perks.PerkDefObjects`: звать
+     `::SSU.refreshStrings()` нельзя — она падает на строковом `::SSU.Strings.Entity.SsuFrozenMadman`
+     (в `::Const.EntityType` такого ключа нет, и в самом SSU она нигде не вызывается).
 3. **`pack/ui/mods/mod_sellswords_ru/msu_ru.js`** — значения enum-настроек MSU
    (`Enabled until destroyed`, `Disabled`, названия навыков в `SellswordsPerk`): их Rosetta
    не переводит, а менять значения в объектах нельзя (на них завязана логика SSU).

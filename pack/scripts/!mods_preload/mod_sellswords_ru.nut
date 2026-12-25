@@ -17,6 +17,6 @@ mod.require("mod_rosetta >= 0.6.0");
 // Мостик и JS ставим после полной загрузки SSU (её strings.nut, настроек и load.nut).
 mod.queue(">mod_sellswords", function () {
     if (!("SSU" in getroottable())) return;
-    if ("registerLateJS" in ::Hooks) ::Hooks.registerLateJS("ui/mods/mod_sellswords_ru/msu_ru.js");
+    ::Hooks.registerLateJS("ui/mods/mod_sellswords_ru/msu_ru.js");
     ::include("mod_sellswords_ru/ssu_ru");
 });
