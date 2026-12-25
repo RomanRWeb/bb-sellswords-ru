@@ -1,0 +1,139 @@
+0.6.0
+- may translate a word differently by gender, plural, case, other form
+- allow using different pairs depending on target mod version
+- pairs only loaded for mods that are there
+- translate getKilledString()
+- :line at the very end of a string matches empty
+- updated russian pack
+- updated TRANSLATING instructions, split away russian specific part
+
+Extractor:
+- version-conditioned blocks in -c and -r, -v for the sources' version
+- detect code blocks being stale with a new STALE CODE thing
+- a better rosetta min version preamble
+- handle arrays without commas
+- skip conditions, comparisons, indexes, fields, booleans and conflictWith() arguments
+- walk every dir given to -c
+- don't report signed numbers as leaked words in -c
+- exit 2 from -c when a source fails to extract
+- fix -c crash on an escaped quote in en
+
+0.5.1
+- fixed MSU slider values translated when the slider has no labels of its own
+
+Extractor:
+- check takes several files or dirs
+- a pair marked skip_unmatched = true is not reported unmatched
+- strings without letters and CSS sizes are not text
+
+0.5.0
+- hook events and contracts, dialog popups
+- hook combat result screen, loading screen tips and world map party labels
+- allow translating names and descriptions by id: items, skills, actors, locations and backgrounds
+- made ::Rosetta clonable and delegatable (can make a separate copy of ::Rosetta with its own pairs)
+- :val also matches "1,000"
+- reject duplicate captures in 'en'
+- dedup NOT FOUND better
+- updated AGENTS_TRANSLATING.md
+
+Extractor:
+- smarter numbers dedup
+- match :int/:val captures against literal numbers
+- parse {} pairs better in ref files, i.e. when they are inside string or comment
+- check for dup captures and raw hint patterns
+- skip Flags, Debug.* keys better
+- don't report pairs used through a :t capture as UNMATCHED
+- don't filter capitalized hyphenated names as kebab ids
+- play nice with \" in "..." strings in -r
+- fix empty _code crash, construct it so it won't be empty
+
+0.4.0
+- added :line tag
+- hook MSU settings, now these could be translated
+- fixed newer Reforged names wrapping: getName() for bros' and things' are translated again
+- improve stats logging
+- potentially backwards incompatible: don't allow untraslated :t
+- optimizations
+
+Extractor:
+- -c now works on single files too
+- make -c show dup blocks
+- some check/ref tweaks
+
+Docs:
+- updated AGENTS_TRANSLATING.md
+
+0.3.0
+- added simplified chinese language registration
+- added `Rosetta._` helper for mod authors to mark explicit translation points
+- hook MSU extended tooltips and MSU item type names
+- handle html entities and `%name%` placeholders better in runtime matching
+- added common russian pack strings for empty weapons and reload warnings
+
+Extractor:
+- added `-c` check mode and `-q` quiet flag
+- check mode reports NEW, UNMATCHED and PARTIAL entries
+- support reference translation via `-r` more reliably, keyed by source code comments
+- autoload `rosetta/pack_<lang>.nut` as a silent reference so common pack strings are not re-emitted
+- added `--context` to add CONTEXT: ... (function or var name) comments next to pairs
+- support multiline comments, `++`/`--`, tables with "string keys"
+- better support format/string-expression
+- skip internal files less aggressively
+
+Docs:
+- added AGENTS.md/CLAUDE.md repository guide
+- added AGENTS_TRANSLATING.md translation guide, so that agents like Claude Code or Codex know how to build and update rosetta translations
+
+0.2.0
+- reimplemented :str sub, now works properly, allows 0-len
+- added :val, :val_tag, :img subs
+- support "double translation" with :t flag, useful for handling concats
+- EXPERIMENTAL: added split and use
+- added japanese and spanish languages
+- added "russian pack", with some common strings
+- hook more stuff
+- added mod_ prefix back
+- many fixes and optimizations
+
+Mods compat:
+- hook MSU Tooltips
+- support Reforged UPD Perk descriptions
+
+Dev support:
+- validate rules and other pairs on addition properly
+- better logging, esp. NOT FOUND - not repetitive, skip already translated strings
+- set up NexusMods and Github links
+- added load.nut, useful for testing
+
+Backward incompatible changes:
+- changed how plurals are defined in addLang()
+
+Extractor:
+- made it way smarter
+- support reference translation via -r
+- wrap errors but added -x (failfast) option
+- much better en strings for patterns
+- output source lines for non-trivial extractions
+- handle Nested Tooltips [...|...] and [imgtooltip] nicely
+- improve arg parsing, allow space after -r/-l/...
+- skip strings not to be translated smarter
+- skip !!... and ~... files
+- fixes and optimizations
+
+Docs:
+- documented how to structure the translation mod
+
+
+0.1.1
+- hook getKilledName()
+
+0.1.0 (first public release)
+- hooks lots of stuff
+- literal strings, patterns and plurals
+- strings extractor script with optionally using Yandex Translate and Claude 3.5
+- russian language registered inside
+- fix for MSU's isWeaponType() for russian translation
+- have some docs
+
+0.0.1
+- initial dirty pre-alpha

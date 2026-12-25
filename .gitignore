@@ -1,0 +1,14 @@
+# Source checkout of Sellswords Updated (release zip, unpacked) — not part of this repo
+/upstream/
+
+# Generated artifacts
+/build/
+__pycache__/
+*.pyc
+
+# Working files (batches in progress, logs)
+/work/batches*/
+/work/*.log
+
+# Local machine config
+.env
