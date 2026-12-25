@@ -55,6 +55,26 @@ if (mod == null) return;
 
     Mod = null,
 
+    // Диагностика (пишется в log.html с префиксом «ssu_ru:»).
+    Llamadas = 0,
+    Depurar = 0,
+    ErrorDicho = false,
+
+    function anotar(_msg) {
+        try { ::logInfo("ssu_ru: " + _msg); } catch (e) {}
+    }
+
+    function registrarError(_e) {
+        if (this.ErrorDicho) return;
+        this.ErrorDicho = true;
+        try { ::logWarning("ssu_ru: error: " + _e); } catch (e) {}
+    }
+
+    function cola(_s, _n = 190) {
+        if (typeof _s != "string") return "" + _s;
+        return _s.len() > _n ? _s.slice(_s.len() - _n) : _s;
+    }
+
     function iniciar() {
         local lang = ::Rosetta.active;
         if (lang == null || !(lang in ::Rosetta.maps)) return;
@@ -66,7 +86,7 @@ if (mod == null) return;
         this.actualizarDefs();
         this.sincronizarDefsLegends();
         this.instalarHooks();
-        try { ::logInfo("ssu_ru: bridge ready"); } catch (e) {}
+        this.anotar("bridge ready");
     }
 
     // ---------- точный поиск с нормализацией переводов строк ----------
@@ -345,17 +365,38 @@ if (mod == null) return;
         local claves = [];
         foreach (clave, _v in ::SSU.Strings.PerkDescriptions) claves.push(clave);
         foreach (clave in this.ClavesReemplazadas) claves.push(clave);
+        this.Llamadas++;
+        if (this.Llamadas <= 2) this.anotar("repararSufijos call #" + this.Llamadas + ", keys=" + claves.len());
         foreach (clave in claves) {
             if (!(clave in ::Const.Strings.PerkDescription)) continue;
             local actual = ::Const.Strings.PerkDescription[clave];
             local nuevo = this.arreglarSufijo(actual);
             if (nuevo == actual) continue;
+            if (this.Depurar < 10) {
+                this.anotar("suffix [" + clave + "] BEFORE: " + this.cola(actual) + " || AFTER: " + this.cola(nuevo));
+                this.Depurar++;
+            }
             ::Const.Strings.PerkDescription[clave] = nuevo;
             foreach (def in ::Const.Perks.PerkDefObjects) {
                 if (!("Const" in def)) continue;
                 if (def.Const != clave) continue;
                 if ("Tooltip" in def) def.Tooltip = nuevo;
             }
+        }
+        // Дополнительно чиним все Tooltip в PerkDefObjects, у которых английский хвост,
+        // независимо от поля Const (на случай, если оно не совпадает с ключом корпуса).
+        foreach (def in ::Const.Perks.PerkDefObjects) {
+            if (!("Tooltip" in def)) continue;
+            local t = def.Tooltip;
+            if (typeof t != "string") continue;
+            local n = this.arreglarSufijo(t);
+            if (n == t) continue;
+            if (this.Depurar < 12) {
+                local etiqueta = (("Const" in def) && typeof def.Const == "string") ? def.Const : "?";
+                this.anotar("def.Tooltip [" + etiqueta + "] BEFORE: " + this.cola(t) + " || AFTER: " + this.cola(n));
+                this.Depurar++;
+            }
+            def.Tooltip = n;
         }
     }
 
@@ -519,7 +560,7 @@ if (mod == null) return;
         // Перед отдачей тултипа перка чиним русские хвосты «Из групп(ы) навыков …».
         h.hook("scripts/ui/screens/tooltip/tooltip_events", function (q) {
             q.onQueryUIPerkTooltipData = @(__original) function (_entityId, _perkId) {
-                try { ::SsuRu.repararSufijos(); } catch (e) {}
+                try { ::SsuRu.repararSufijos(); } catch (e) { ::SsuRu.registrarError(e); }
                 return __original(_entityId, _perkId);
             };
         });
