@@ -8,8 +8,9 @@
 
 ## Что внутри
 
-- корпус Rosetta: пары `en → ru` для текстов SSU (`corpus/mod_sellswords_ru.nut`);
-- глоссарий терминов (`glossary/glossary.tsv`), унаследованный от Legends RU + термины SSU;
+- корпус Rosetta: **2685 пар** `en → ru` для текстов SSU (`corpus/mod_sellswords_ru.nut`, все
+  переведены) + 191 внутренняя строка;
+- глоссарий терминов (`glossary/glossary.tsv`, 1687 терминов: база Legends RU + термины SSU);
 - Squirrel-мостик `ssu_ru.nut`: переводит `::SSU.Strings` на месте после загрузки SSU
   (закрывает шаблоны `::SSU.text` с `{1}/{2}`, sequence-предметы и т.п.), переносит
   перевод в `::Const.Strings`/`PerkDefObjects`;
