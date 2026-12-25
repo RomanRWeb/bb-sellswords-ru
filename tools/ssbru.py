@@ -271,6 +271,23 @@ def _extrae_bloques(salida: str) -> str:
     return salida[i + len("local pairs = ["):j].strip("\n")
 
 
+EN_LINE_RE = re.compile(r'^\s+en = ("(?:[^"\\]|\\.)*")$', re.M)
+
+
+def _filtra_bloques_nuevos(texto: str, vistos: set[str]) -> str:
+    """Оставляет из текста блоки, чьего en ещё нет в vistos (и дополняет vistos)."""
+    partes, res = re.split(r"(?m)(?=^    \{)", texto), []
+    for parte in partes:
+        m = EN_LINE_RE.search(parte)
+        if not m:
+            continue
+        if m.group(1) in vistos:
+            continue
+        vistos.add(m.group(1))
+        res.append(parte.rstrip("\n"))
+    return "\n".join(res)
+
+
 # Пары, которые экстрактор Rosetta 0.6.0 отбрасывает, хотя это видимый текст.
 # Пример: INTERNAL_RES["file"] = r'^\w+/' считает «Reserves/Fighting Status» путём.
 EXTRAS = [
@@ -323,18 +340,19 @@ def cmd_extract(args):
             cwd=tmp, capture_output=True, env=env)
         # отдельно извлекаем файлы, которые экстрактор пропустил по имени
         extra, extra_files = [], []
+        main_txt = salida.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+        vistos = set(re.findall(r'^\s+en = ("(?:[^"\\]|\\.)*")$', main_txt, re.M))
         for f in sorted(tmp_p.rglob("*.nut")):
             rel = f.relative_to(tmp_p).as_posix()
             if not ROSETTA_SKIP_RE.search(rel):
-                continue
-            if rel.startswith("mod_rosetta"):  # настоящие моки Rosetta (в SSU их нет)
                 continue
             sub = subprocess.run(
                 [sys.executable, str(ROSETTA_PY), rel, "-lru", "--context"],
                 cwd=tmp, capture_output=True, env=env)
             bloques_extra = _extrae_bloques(sub.stdout.decode("utf-8", "replace").replace("\r\n", "\n"))
-            if bloques_extra:
-                extra.append(bloques_extra)
+            filtrado = _filtra_bloques_nuevos(bloques_extra, vistos)
+            if filtrado.strip():
+                extra.append(filtrado)
                 extra_files.append(rel)
     stderr = salida.stderr.decode("utf-8", "replace")
     stdout = salida.stdout.decode("utf-8", "replace").replace("\r\n", "\n")

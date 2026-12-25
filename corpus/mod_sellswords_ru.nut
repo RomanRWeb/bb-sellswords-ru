@@ -14745,18 +14745,6 @@ local pairs = [
         en = "athletic"
         ru = ""
     }
-    // FILE: scripts\events\events\ssu_blade_mocks_hedge_knight_event.nut
-    // context: ssu_blade_mocks_hedge_knight_event.create.m.Screens.push().ID
-    {
-        en = "A"
-        ru = ""
-    }
-    // context: ssu_blade_mocks_hedge_knight_event.onPrepareVariables._vars.push()
-    {
-        en = "swordmaster"
-        ru = ""
-    }
-    // context: ssu_blade_mocks_hedge_knight_event.onPrepareVariables._vars.push()
     {
         en = "hedgeknight"
         ru = ""
