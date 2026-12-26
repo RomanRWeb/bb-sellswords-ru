@@ -112,6 +112,7 @@ python tools/scan_strings.py nut|js|diff ...
   (`EXTRAS` в `ssbru.py`: SpecAxe/SpecHammer/SpecMace/SpecPolearm/SpecSpear/Nimble).
 - Глоссарий: 1687 терминов, переведено 1684 (3 пустых — внутренние имена спавнлистов).
 - Пак: preload, мостик `ssu_ru.nut`, JS для enum-настроек; `build` собирает zip.
+- В `ssu_ru.nut` добавлен `instalarCompatJuramentos()`: SSU-хуки `oath_of_*_trait` затирали заголовок тултипа обета текстом эффекта; мостик возвращает название и переносит текст SSU в нужную строку эффекта (`id 12/10/11`, для гнева — строка про дальнюю защиту).
 - Проверено в игре: пак загружается, работает без `mod_legends_ru` (общие строки из корпуса).
 
 ## Что дальше

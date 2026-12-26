@@ -564,6 +564,67 @@ if (mod == null) return;
         });
     }
 
+    // SSU-хуки обетов (oath_of_*_trait) перезаписывают первый элемент getTooltip
+    // (заголовок id=1) текстом эффекта: в цикле стоит `if (tooltip.id == 12/10/11)
+    // continue;`, хотя нужная строка эффекта — как раз с этим id. Возвращаем
+    // название обета и переносим текст SSU в соответствующую строку эффекта.
+    function arreglarTooltipJuramento(_actor, _ret, _targetId, _match) {
+        if (typeof _ret != "array") return _ret;
+        local titulo = "";
+        try {
+            titulo = _actor.getName();
+            local traducido = this.tr(titulo);
+            if (traducido != "") titulo = traducido;
+        } catch (e) {}
+        local texto = null;
+        foreach (e in _ret) {
+            if (typeof e != "table" || !("text" in e) || typeof e.text != "string") continue;
+            local esTitulo = (("type" in e) && e.type == "title") || (("id" in e) && e.id == 1);
+            if (!esTitulo) continue;
+            if (e.text != titulo) {
+                texto = e.text;
+                e.text = titulo;
+            }
+            break;
+        }
+        if (texto == null || texto == "" || texto == titulo) return _ret;
+        local aplicado = false;
+        foreach (e in _ret) {
+            if (typeof e != "table" || !("id" in e) || e.id != _targetId) continue;
+            if (!("text" in e) || typeof e.text != "string") continue;
+            if (_match != "" && e.text.find(_match) == null) continue;
+            e.text = texto;
+            aplicado = true;
+            break;
+        }
+        if (!aplicado)
+            _ret.push({ id = 13, type = "text", icon = "ui/icons/special.png", text = texto });
+        return _ret;
+    }
+
+    function engancharJuramento(_ruta, _targetId, _match) {
+        local corta = _ruta;
+        if (::std.Str.startswith(corta, "scripts/"))
+            corta = corta.slice(8);
+        ::mods_hookNewObject(corta, function (o) {
+            local orig = o.getTooltip;
+            o.getTooltip = function () {
+                local ret = orig.call(this);
+                return ::SsuRu.arreglarTooltipJuramento(this, ret, _targetId, _match);
+            };
+        });
+    }
+
+    function instalarCompatJuramentos() {
+        if (("_ssuRuJuramentos" in ::SSU) && ::SSU._ssuRuJuramentos) return;
+        this.engancharJuramento("scripts/skills/traits/oath_of_fortification_trait", 12, "");
+        this.engancharJuramento("scripts/skills/traits/oath_of_honor_trait", 10, "");
+        this.engancharJuramento("scripts/skills/traits/oath_of_sacrifice_trait", 11, "");
+        this.engancharJuramento("scripts/skills/traits/oath_of_valor_trait", 11, "");
+        this.engancharJuramento("scripts/skills/traits/oath_of_wrath_trait", 10, "дальн");
+        ::SSU._ssuRuJuramentos <- true;
+    }
+
     function instalarHooks() {
         local h = this.Mod;
         if (h == null) return;
@@ -574,6 +635,7 @@ if (mod == null) return;
                 return __original(_entityId, _perkId);
             };
         });
+        this.instalarCompatJuramentos();
         this.instalarCompatOpciones();
         this.instalarCompatContratos();
     }
