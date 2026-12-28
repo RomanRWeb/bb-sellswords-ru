@@ -1,26 +1,26 @@
 # Sellswords Updated на русском
 
-Русская локализация мода **Sellswords Updated 9.1.5** для **Battle Brothers 1.5.2.3**
-(аддон к Legends 20.0.10). Перевод работает через фреймворк
-[Rosetta](https://github.com/Suor/battle-brothers-rosetta) 0.6.0:
+Русская локализация мода **Sellswords Updated 9.1+** для **Battle Brothers**
+(аддон к Legends 20.0+ ). Перевод работает через фреймворк
+[Rosetta](https://github.com/Suor/battle-brothers-rosetta) :
 тексты перехватываются в рантайме, файлы SSU не патчатся.
 
 **Версия пака:** `0.1.0`
 
+Я не гарантирую перевода всего что есть в моде, протестировал только то что нашел и/или впомнил. 
+Мод не имеет жёсткой зависимости от перевода Legends, его можно запускать отдельно 
+
+Мой перевод **Legends** можно найти [тут](https://github.com/RomanRWeb/bb-legends-ru)
+
 ## Требования
 
 Помимо всего того, что нужно для запуска Legends и Sellswords Updated, нужно установить саму Rosetta:
+1. Скачиваешь zip-архив [Rosetta](https://github.com/Suor/battle-brothers-rosetta/releases)
+2. Кладешь zip в папку `Battle Brothers/data/`.
 
-- Battle Brothers 1.5.2.3 (Steam, со всеми DLC);
-- `mod_hooks-21.1.zip`, `mod_modern_hooks-0.7.0.zip`, `mod_msu-1.9.0.zip`, `mod_stdlib-2.7.zip`;
-- `mod_rosetta-0.6.0.zip`;
-- `mod_legends-20.0.10.zip` и `mod_legends-assets-20.0.9.zip`;
-- `mod_sellswords_updated_9.1.5.zip`;
-- базовая русская локализация Battle Brothers (например, ZoG 2.94);
-- желательно `mod_legends_ru-0.1.1.zip` — мягкая зависимость: без него перевод SSU работает,
-  но строки Legends, не входящие в корпус SSU, останутся английскими.
+Установка Rosetta завершена.
 
-## Установка
+## Установка или обновление
 
 1. Скачай zip-архив из раздела [**Releases**](https://github.com/RomanRWeb/bb-sellswords-ru/releases).
 2. Удали старые `mod_sellswords_ru-*.zip`, если они были.
@@ -28,7 +28,9 @@
 4. Запусти игру.
 
 Если подозреваешь проблему — проверь `Документы/Battle Brothers/log.html`: там должна быть строка
-`rosetta: Adding 2765 ru pairs in mod_sellswords`, `Script Error` быть не должно.
+`rosetta: Adding <число*> ru pairs in mod_sellswords`, `Script Error` быть не должно.
+
+*-тут могут быть разные числа в зависимости от версии
 
 ## Как помочь
 
