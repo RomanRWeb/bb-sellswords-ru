@@ -51,6 +51,45 @@ if (mod == null) return;
         ["Let's end this!"] = "Покончим с этим!"
     },
 
+    // Названия деревьев профессий Legends (совпадают с ARBOLES в mod_legends_ru).
+    ArbolesProfesion = {
+        ["Core"] = "Ядро",
+        ["Default"] = "По умолчанию",
+        ["Alchemist"] = "Алхимик",
+        ["Bard"] = "Бард",
+        ["Beast"] = "Зверь",
+        ["Blacksmith"] = "Кузнец",
+        ["Bounty"] = "Награда",
+        ["Caravaneering"] = "Караванное дело",
+        ["Cartography"] = "Картография",
+        ["Chirurgeon"] = "Хирург",
+        ["Cooking"] = "Готовка",
+        ["Dog"] = "Собаки",
+        ["Enchanter"] = "Зачарователь",
+        ["Fletcher"] = "Мастер стрел",
+        ["Gladiator"] = "Гладиатор",
+        ["Guildsman"] = "Гильдейский",
+        ["Highwayman"] = "Дорожный разбойник",
+        ["Inventor"] = "Изобретатель",
+        ["Mining"] = "Добыча",
+        ["Negotiator"] = "Переговорщик",
+        ["Organized"] = "Порядок",
+        ["Pathfinder"] = "Следопыт",
+        ["Pennypincher"] = "Скряга",
+        ["Recruiter"] = "Вербовщик",
+        ["Scavenger"] = "Сборщик",
+        ["Scribe"] = "Писец",
+        ["Spy"] = "Шпион",
+        ["Sweet"] = "Красноречие",
+        ["Tailor"] = "Портной",
+        ["Tanner"] = "Кожевник",
+        ["Tradesman"] = "Мастеровой",
+        ["Trainer"] = "Инструктор",
+        ["Trapper"] = "Зверолов",
+        ["Woodsman"] = "Лесник",
+        ["Woodworking"] = "Деревообработка"
+    },
+
     Mapa = null,
 
     Mod = null,
@@ -81,10 +120,12 @@ if (mod == null) return;
         this.Mapa = ::Rosetta.maps[lang].strs;
         if (!("Strings" in ::SSU)) return;
         this.traducirTabla(::SSU.Strings);
+        this.sincronizarGruposPerks();
         this.sincronizarEntidades();
         this.sincronizarPerks();
         this.actualizarDefs();
         this.sincronizarDefsLegends();
+        this.sincronizarPlantillas();
         this.instalarHooks();
         this.anotar("bridge ready");
     }
@@ -128,6 +169,27 @@ if (mod == null) return;
         return _texto;
     }
 
+    function tieneCyr(_texto) {
+        if (typeof _texto != "string") return false;
+        local n = _texto.len();
+        for (local k = 0; k < n - 1; k++) {
+            local b1 = _texto[k];
+            if (b1 < 0) b1 += 256;
+            if (b1 == 0xD0 || b1 == 0xD1) {
+                local b2 = _texto[k + 1];
+                if (b2 < 0) b2 += 256;
+                if (b2 >= 0x80 && b2 <= 0xBF) return true;
+            }
+        }
+        return false;
+    }
+
+    function terminaCon(_texto, _sufijo) {
+        if (typeof _texto != "string" || typeof _sufijo != "string") return false;
+        local ls = _sufijo.len();
+        return _texto.len() > ls && _texto.slice(_texto.len() - ls) == _sufijo;
+    }
+
     // ---------- ::SSU.Strings и производные ----------
 
     function traducirTabla(_tabla) {
@@ -138,6 +200,30 @@ if (mod == null) return;
                 if (tr != valor) _tabla[clave] = tr;
             } else if (tipo == "table" || tipo == "array") {
                 this.traducirTabla(valor);
+            }
+        }
+    }
+
+    // SSU присваивает Name/Descriptions группам ::Const.Perks ещё при загрузке конфигов
+    // (строки копируются по значению, массивы-литералы в ::SSU.Strings не попадают).
+    // Переносим перевод в сами группы до afterHooks Legends и PerkToPerkGroupMap.
+    function sincronizarGruposPerks() {
+        if (!("Perks" in ::Const)) return;
+        local perks = ::Const.Perks;
+        if (typeof perks != "table") return;
+        foreach (clave, grupo in perks) {
+            if (typeof grupo != "table") continue;
+            if ("Name" in grupo && typeof grupo.Name == "string") {
+                local trNombre = this.tr(grupo.Name);
+                if (trNombre != grupo.Name) grupo.Name = trNombre;
+            }
+            if ("Descriptions" in grupo && typeof grupo.Descriptions == "array") {
+                for (local iDesc = 0; iDesc < grupo.Descriptions.len(); iDesc++) {
+                    local desc = grupo.Descriptions[iDesc];
+                    if (typeof desc != "string") continue;
+                    local trDesc = this.tr(desc);
+                    if (trDesc != desc) grupo.Descriptions[iDesc] = trDesc;
+                }
             }
         }
     }
@@ -224,7 +310,7 @@ if (mod == null) return;
             foreach (clave, def in tabla) {
                 if (typeof def != "table") continue;
                 if (!("Const" in def) || typeof def.Const != "string") continue;
-                if (def.Const.find("Ssu") != 0) continue;
+                if (def.Const.find("Ssu") == null) continue;
                 foreach (campo in this.CamposDef) {
                     if (!(campo in def)) continue;
                     local valor = def[campo];
@@ -232,6 +318,75 @@ if (mod == null) return;
                     local tr = this.tr(valor);
                     if (tr != valor) def[campo] = tr;
                 }
+            }
+        }
+    }
+
+    // Legends строит клоны PerkDefObjects/ProfessionDefObjects ещё при загрузке конфигов,
+    // до мостика. Синхронизируем Name/Tooltip шаблонов с переведёнными глобальными def-объектами.
+    function mapaDefsPorConst(_lista) {
+        local res = {};
+        if (_lista == null) return res;
+        if (typeof _lista != "table" && typeof _lista != "array") return res;
+        foreach (clave, def in _lista) {
+            if (typeof def != "table" || !("Const" in def)) continue;
+            if (typeof def.Const != "string" || def.Const == "") continue;
+            res[def.Const] <- def;
+        }
+        return res;
+    }
+
+    function sincronizarClon(_clon, _fuentes) {
+        if (typeof _clon != "table" || !("Const" in _clon)) return 0;
+        if (typeof _clon.Const != "string" || !(_clon.Const in _fuentes)) return 0;
+        local fuente = _fuentes[_clon.Const];
+        if (typeof fuente != "table") return 0;
+        local cambios = 0;
+        if (("Name" in fuente) && typeof fuente.Name == "string" && ("Name" in _clon)) {
+            if (_clon.Name != fuente.Name) { _clon.Name = fuente.Name; cambios++; }
+        }
+        if (("Tooltip" in fuente) && typeof fuente.Tooltip == "string" && ("Tooltip" in _clon)) {
+            if (_clon.Tooltip != fuente.Tooltip) { _clon.Tooltip = fuente.Tooltip; cambios++; }
+        }
+        return cambios;
+    }
+
+    function sincronizarClonesEnMapa(_mapa, _fuentes) {
+        if (_mapa == null) return 0;
+        local cambios = 0;
+        if (typeof _mapa == "table") {
+            foreach (clave, clon in _mapa) cambios += this.sincronizarClon(clon, _fuentes);
+        } else if (typeof _mapa == "array") {
+            foreach (fila in _mapa) {
+                if (typeof fila == "array") {
+                    foreach (clon in fila) cambios += this.sincronizarClon(clon, _fuentes);
+                } else {
+                    cambios += this.sincronizarClon(fila, _fuentes);
+                }
+            }
+        }
+        return cambios;
+    }
+
+    function sincronizarPlantilla(_plantilla, _fuentes) {
+        if (_plantilla == null || typeof _plantilla != "table") return 0;
+        local cambios = 0;
+        if ("Map" in _plantilla) cambios += this.sincronizarClonesEnMapa(_plantilla.Map, _fuentes);
+        if ("Tree" in _plantilla) cambios += this.sincronizarClonesEnMapa(_plantilla.Tree, _fuentes);
+        return cambios;
+    }
+
+    function sincronizarPlantillas() {
+        if (("Const" in getroottable()) && ("Perks" in ::Const) && typeof ::Const.Perks == "table"
+                && ("PerksTreeTemplate" in ::Const.Perks)) {
+            local fuentesPerks = this.mapaDefsPorConst(::Const.Perks.PerkDefObjects);
+            this.sincronizarPlantilla(::Const.Perks.PerksTreeTemplate, fuentesPerks);
+        }
+        if (("Legends" in getroottable()) && ("Professions" in ::Legends) && typeof ::Legends.Professions == "table") {
+            local profs = ::Legends.Professions;
+            if (("ProfessionDefObjects" in profs) && ("ProfessionsTreeTemplate" in profs)) {
+                local fuentesProf = this.mapaDefsPorConst(profs.ProfessionDefObjects);
+                this.sincronizarPlantilla(profs.ProfessionsTreeTemplate, fuentesProf);
             }
         }
     }
@@ -259,7 +414,10 @@ if (mod == null) return;
     // Убираем уже добавленный русский хвост (при повторном входе в главное меню Legends
     // заново дописывает английский хвост к уже переведённому описанию).
     function quitarSufijosRusos(_base) {
-        local marcas = ["[color=#0b0084]Из группы навыков '", "[color=#0b0084]Из групп навыков: "];
+        local marcas = [
+            "[color=#0b0084]Из группы навыков '", "[color=#0b0084]Из групп навыков: ",
+            "[color=#0b0084]Из дерева профессий '", "[color=#0b0084]Из деревьев профессий: "
+        ];
         local cambio = true;
         while (cambio) {
             cambio = false;
@@ -282,6 +440,24 @@ if (mod == null) return;
     function traducirNombreGrupo(_n) {
         local tr = this.tr(_n);
         if (tr != _n) return tr;
+        if (this.tieneCyr(_n)) return _n;
+        try {
+            if (("LegendsRu" in getroottable()) && ("Grupos" in ::LegendsRu)
+                    && typeof ::LegendsRu.Grupos == "table" && (_n in ::LegendsRu.Grupos)) {
+                local g = ::LegendsRu.Grupos[_n];
+                if (typeof g == "string" && g != "") return g;
+            }
+        } catch (e) {}
+        local r = ::Rosetta.translate(_n);
+        if (typeof r == "string" && r != "") return r;
+        return _n;
+    }
+
+    function traducirNombreArbol(_n) {
+        if (_n in this.ArbolesProfesion) return this.ArbolesProfesion[_n];
+        local tr = this.tr(_n);
+        if (tr != _n) return tr;
+        if (this.tieneCyr(_n)) return _n;
         local r = ::Rosetta.translate(_n);
         if (typeof r == "string" && r != "") return r;
         return _n;
@@ -295,14 +471,19 @@ if (mod == null) return;
         local fin = _texto.find("[/color]", posMarca);
         if (fin == null) return _texto;
         local resto = _texto.slice(posMarca + marca.len(), fin);
-        local nombresTxt = null;
-        // Длины с учётом ведущего пробела: " perk groups" = 12, " perk group" = 11.
-        if (resto.len() > 12 && resto.slice(resto.len() - 12) == " perk groups")
-            nombresTxt = resto.slice(0, resto.len() - 12);
-        else if (resto.len() > 11 && resto.slice(resto.len() - 11) == " perk group")
-            nombresTxt = resto.slice(0, resto.len() - 11);
-        else
-            return _texto;
+        local tipo = null;
+        local sufLong = null;
+        foreach (cand in [
+                [" perk groups", "perk"], [" perk group", "perk"],
+                [" profession trees", "prof"], [" profession tree", "prof"]]) {
+            if (this.terminaCon(resto, cand[0])) {
+                tipo = cand[1];
+                sufLong = cand[0];
+                break;
+            }
+        }
+        if (tipo == null) return _texto;
+        local nombresTxt = resto.slice(0, resto.len() - sufLong.len());
 
         local nombres = [];
         local iOr = nombresTxt.find(" or ");
@@ -319,42 +500,31 @@ if (mod == null) return;
         } else {
             nombres.push(this.recorta(nombresTxt));
         }
-        // Имена групп: сначала пробуем перевести склейку соседних токенов (если имя
-        // из нескольких слов разрезано на части — например, «Ancient Dead» → «Древние мертвецы»).
         local limpios = [];
         foreach (n in nombres) if (n != "") limpios.push(n);
         local ru = [];
-        local idx = 0;
-        while (idx < limpios.len()) {
-            local encontrado = false;
-            for (local span = 2; span >= 1; span--) {
-                if (idx + span > limpios.len()) continue;
-                local cand = limpios[idx];
-                for (local k = 1; k < span; k++) cand += " " + limpios[idx + k];
-                local trad = this.tr(cand);
-                if (trad != cand) {
-                    ru.push(trad);
-                    idx += span;
-                    encontrado = true;
-                    break;
-                }
-            }
-            if (!encontrado) {
-                ru.push(this.traducirNombreGrupo(limpios[idx]));
-                idx += 1;
-            }
+        foreach (nombre in limpios) {
+            if (tipo == "perk") ru.push(this.traducirNombreGrupo(nombre));
+            else ru.push(this.traducirNombreArbol(nombre));
         }
         if (ru.len() == 0) return _texto;
         local lista = "";
-        for (local k = 0; k < ru.len(); k++) {
-            if (k > 0) lista += (k == ru.len() - 1 ? " и " : ", ");
-            lista += ru[k];
+        for (local kLista = 0; kLista < ru.len(); kLista++) {
+            if (kLista > 0) lista += (kLista == ru.len() - 1 ? " и " : ", ");
+            lista += ru[kLista];
         }
         local sufijo;
-        if (ru.len() == 1)
-            sufijo = "[color=#0b0084]Из группы навыков '" + ru[0] + "'[/color]";
-        else
-            sufijo = "[color=#0b0084]Из групп навыков: " + lista + "[/color]";
+        if (tipo == "perk") {
+            if (ru.len() == 1)
+                sufijo = "[color=#0b0084]Из группы навыков '" + ru[0] + "'[/color]";
+            else
+                sufijo = "[color=#0b0084]Из групп навыков: " + lista + "[/color]";
+        } else {
+            if (ru.len() == 1)
+                sufijo = "[color=#0b0084]Из дерева профессий '" + ru[0] + "'[/color]";
+            else
+                sufijo = "[color=#0b0084]Из деревьев профессий: " + lista + "[/color]";
+        }
         local cuerpo = this.quitarSufijosRusos(this.recorta(_texto.slice(0, posMarca)));
         return cuerpo + "\n" + sufijo;
     }
@@ -363,6 +533,7 @@ if (mod == null) return;
     // (загрузка afterHooks при connect главного меню) уже дописала английские хвосты.
     function repararSufijos() {
         if (!("Strings" in ::SSU) || !("PerkDescriptions" in ::SSU.Strings)) return;
+        local cambios = 0;
         local claves = [];
         foreach (clave, _v in ::SSU.Strings.PerkDescriptions) claves.push(clave);
         foreach (clave in this.ClavesReemplazadas) claves.push(clave);
@@ -388,10 +559,11 @@ if (mod == null) return;
                 this.Depurar++;
             }
             ::Const.Strings.PerkDescription[clave] = nuevo;
+            cambios++;
             foreach (def in ::Const.Perks.PerkDefObjects) {
                 if (!("Const" in def)) continue;
                 if (def.Const != clave) continue;
-                if ("Tooltip" in def) def.Tooltip = nuevo;
+                if ("Tooltip" in def && def.Tooltip != nuevo) { def.Tooltip = nuevo; cambios++; }
             }
         }
         // Дополнительно чиним все Tooltip в PerkDefObjects, у которых английский хвост,
@@ -402,7 +574,10 @@ if (mod == null) return;
                 local c = ::Const.Strings.PerkDescription[def.Const];
                 if (typeof c == "string") {
                     local nc = this.arreglarSufijo(c);
-                    if (nc != c) ::Const.Strings.PerkDescription[def.Const] = nc;
+                    if (nc != c) {
+                        ::Const.Strings.PerkDescription[def.Const] = nc;
+                        cambios++;
+                    }
                 }
             }
             if (!("Tooltip" in def)) continue;
@@ -416,7 +591,42 @@ if (mod == null) return;
                 this.Depurar++;
             }
             def.Tooltip = n;
+            cambios++;
         }
+        if (cambios > 0) this.sincronizarPlantillas();
+    }
+
+    // Хвост «From the … profession tree(s)» из Legends afterHooks/profession_tooltips.nut.
+    // Запускается при запросе тултипа профессии (через buildTextFromTemplate) и чинит
+    // Const.Strings.ProfessionDescription, ProfessionDefObjects и клоны шаблона.
+    function repararSufijosProfesiones() {
+        local cambios = 0;
+        if (("Const" in getroottable()) && ("Strings" in ::Const)
+                && ("ProfessionDescription" in ::Const.Strings)
+                && typeof ::Const.Strings.ProfessionDescription == "table") {
+            foreach (clave, actual in ::Const.Strings.ProfessionDescription) {
+                if (typeof actual != "string") continue;
+                local nuevo = this.arreglarSufijo(actual);
+                if (nuevo == actual) continue;
+                ::Const.Strings.ProfessionDescription[clave] = nuevo;
+                cambios++;
+            }
+        }
+        if (("Legends" in getroottable()) && ("Professions" in ::Legends)
+                && typeof ::Legends.Professions == "table") {
+            local profs = ::Legends.Professions;
+            if (("ProfessionDefObjects" in profs) && typeof profs.ProfessionDefObjects == "table") {
+                foreach (clave, def in profs.ProfessionDefObjects) {
+                    if (typeof def != "table" || !("Tooltip" in def) || typeof def.Tooltip != "string") continue;
+                    local nuevoProf = this.arreglarSufijo(def.Tooltip);
+                    if (nuevoProf == def.Tooltip) continue;
+                    def.Tooltip = nuevoProf;
+                    cambios++;
+                }
+            }
+        }
+        if (cambios > 0) this.sincronizarPlantillas();
+        return cambios;
     }
 
     // ---------- совместимость с русской локализацией базовой игры (data_014) ----------
@@ -634,10 +844,11 @@ if (mod == null) return;
         ::SSU._ssuRuJuramentos <- true;
     }
 
-    // У фонов Legends своя копия описаний перков (m.PerkTreeMap, BuildCustomPerkTree
-    // клонирует PerkDefObjects при создании/перестройке дерева). Правки глобальных
-    // PerkDefObjects до этих копий не доходят, поэтому чиним и их перед показом тултипа.
-    function repararPerksFondo(_entityId) {
+    // У фонов Legends своя копия описаний (m.PerkTreeMap / m.ProfessionTreeMap,
+    // BuildCustomPerkTree/BuildCustomProfessionTree клонируют def-объекты при создании
+    // или перестройке дерева). Правки глобальных объектов до этих копий не доходят,
+    // поэтому чиним и их перед показом тултипа.
+    function repararMapaFondo(_entityId, _campoMapa) {
         local fondo = null;
         try {
             if (("Tactical" in getroottable()) && ::Tactical != null) {
@@ -645,10 +856,10 @@ if (mod == null) return;
                 if (actor != null) fondo = actor.getBackground();
             }
         } catch (e) { fondo = null; }
-        if (fondo == null) return;
+        if (fondo == null) return 0;
         local mapa = null;
-        try { mapa = fondo.m.PerkTreeMap; } catch (e) { mapa = null; }
-        if (mapa == null || typeof mapa != "table") return;
+        try { mapa = fondo.m[_campoMapa]; } catch (e) { mapa = null; }
+        if (mapa == null || typeof mapa != "table") return 0;
         local cambiados = 0;
         foreach (id, def in mapa) {
             if (typeof def != "table" || !("Tooltip" in def)) continue;
@@ -659,10 +870,16 @@ if (mod == null) return;
             def.Tooltip = n;
             cambiados++;
         }
+        return cambiados;
+    }
+
+    function repararPerksFondo(_entityId) {
+        local cambiados = this.repararMapaFondo(_entityId, "PerkTreeMap");
         if (cambiados > 0 && this.Depurar < 16) {
             this.anotar("fondo PerkTreeMap: исправлено Tooltip: " + cambiados);
             this.Depurar++;
         }
+        if (cambiados > 0) this.sincronizarPlantillas();
     }
 
     function instalarHooks() {
@@ -674,6 +891,20 @@ if (mod == null) return;
                 try { ::SsuRu.repararSufijos(); } catch (e) { ::SsuRu.registrarError(e); }
                 try { ::SsuRu.repararPerksFondo(_entityId); } catch (e) { ::SsuRu.registrarError(e); }
                 return __original(_entityId, _perkId);
+            };
+            // Тултип профессии Legends собирает через buildTextFromTemplate
+            // (метод базового tooltip_events, есть независимо от порядка хуков Legends).
+            q.buildTextFromTemplate = @(__original) function (_text, _vars) {
+                local t = _text;
+                try {
+                    if (typeof t == "string" && t.find("[color=#0b0084]From the ") != null) {
+                        if (t.find(" profession tree") != null) {
+                            try { ::SsuRu.repararSufijosProfesiones(); } catch (e) { ::SsuRu.registrarError(e); }
+                        }
+                        t = ::SsuRu.arreglarSufijo(t);
+                    }
+                } catch (e) { ::SsuRu.registrarError(e); }
+                return __original(t, _vars);
             };
         });
         this.instalarCompatJuramentos();

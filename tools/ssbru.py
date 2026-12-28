@@ -423,6 +423,21 @@ def leer_pares_legends(path: Path) -> dict[str, str]:
     return pares
 
 
+# Группы навыков Legends 20.0.10, которых нет в корпусе Legends RU под контекстом
+# ::Const.Perks.<X>.Name (шесть встречаются под другими контекстами, Swordsman —
+# только в mod_legends_ru/nombres_ru.nut, ::LegendsRu.Grupos). Переводы проверены
+# под смысл группы: Calm — прилагательное (как Aggressive/Tenacious), Poison — класс.
+GRUPOS_LEGENDS_EXTRA = {
+    "Calm": ("Спокойный", "::Const.Perks.CalmTree.Name"),
+    "Juggler": ("Жонглёр", "::Const.Perks.JugglerClassTree.Name"),
+    "Miner": ("Шахтёр", "::Const.Perks.PickaxeClassTree.Name"),
+    "Poison": ("Яд", "::Const.Perks.PoisonClassTree.Name"),
+    "Ranger": ("Рейнджер", "::Const.Perks.RangerTree.Name"),
+    "Shield": ("Щит", "::Const.Perks.ShieldTree.Name"),
+    "Swordsman": ("Мечник", "::Const.Perks.LongswordClassTree.Name"),
+}
+
+
 def leer_grupos_legends(path: Path) -> list[tuple[str, str, str]]:
     """(en, ru, context) названий групп навыков Legends (::Const.Perks.<X>.Name).
 
@@ -432,12 +447,17 @@ def leer_grupos_legends(path: Path) -> list[tuple[str, str, str]]:
     """
     if not path.exists():
         return []
-    res = []
+    res, vistos = [], set()
     for b in bloques(path.read_text(encoding="utf-8")):
         if not b.en or not b.ru or is_rule_pair(b.texto):
             continue
-        if re.match(r"^::Const\.Perks\.\w+\.Name$", b.contexto or ""):
+        if re.match(r"^::Const\.Perks\.\w+\.Name$", b.contexto or "") and b.en not in vistos:
             res.append((b.en, b.ru, b.contexto))
+            vistos.add(b.en)
+    for en, (ru, ctx) in GRUPOS_LEGENDS_EXTRA.items():
+        if en not in vistos:
+            res.append((en, ru, ctx))
+            vistos.add(en)
     return res
 
 

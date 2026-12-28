@@ -14636,5 +14636,47 @@ local pairs = [
         en = "Unarmed"
         ru = "Без оружия"
     }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.CalmTree.Name
+    {
+        en = "Calm"
+        ru = "Спокойный"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.JugglerClassTree.Name
+    {
+        en = "Juggler"
+        ru = "Жонглёр"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.PickaxeClassTree.Name
+    {
+        en = "Miner"
+        ru = "Шахтёр"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.PoisonClassTree.Name
+    {
+        en = "Poison"
+        ru = "Яд"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.RangerTree.Name
+    {
+        en = "Ranger"
+        ru = "Рейнджер"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ShieldTree.Name
+    {
+        en = "Shield"
+        ru = "Щит"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.LongswordClassTree.Name
+    {
+        en = "Swordsman"
+        ru = "Мечник"
+    }
 ]
 ::Rosetta.add(rosetta, pairs);

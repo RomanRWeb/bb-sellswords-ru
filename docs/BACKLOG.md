@@ -8,14 +8,14 @@
 - В `merge` добавлена проверка плейсхолдеров `{N}` (набор номеров в `ru` = набор в `en`).
 - `pack/`: preload (`mod_sellswords_ru`, мягкая зависимость от `mod_legends_ru`),
   мостик `ssu_ru.nut` для `::SSU.Strings`, JS `msu_ru.js` для enum-настроек MSU.
-- Корпус переведён полностью: 2685 пар `dist`, 0 `wip/drop`, 191 внутренняя строка; глоссарий —
+- Корпус переведён полностью: 2765 пар `dist`, 0 `wip/drop`, 191 внутренняя строка; глоссарий —
   1687 терминов (переведено 1684). 6 описаний Legends, изменённых SSU через `MSU.String.replace`,
   добавлены в корпус как `EXTRAS` и переведены (английский — из Legends 20.0.10 + замены SSU,
   русский — из перевода Legends RU + эквивалентные замены).
 
 ## Проверить в игре (полный проход)
 
-- `log.html`: `rosetta: Adding 2685 ru pairs in mod_sellswords`; нет `Script Error`.
+- `log.html`: `rosetta: Adding 2765 ru pairs in mod_sellswords`; нет `Script Error`.
 - Новый отряд: 4 происхождения SSU (Ветераны-наёмники, Дриада, Хранитель знаний, Старый мастер меча)
   — названия, описания, экраны старта; предыстории и их описания/концовки.
 - Настройки MSU → Sellswords Updated → General: заголовок, названия, описания и enum-кнопки.
@@ -86,8 +86,22 @@
 - **Хвост «Из групп навыков» и SSU-группы.** В тултипе «Несгибаемая» (Indomitable) хвост
   показывает группы SSU `Ancient Dead` (дерево `SkeletonClassTree`, `::SSU.Strings.ssu_necro_perk_trees.Name2`)
   и `Embalmed` (`MummyClassTree`, `Name3`) вместе с группами Legends (`Tenacious`/`Giant`).
-  В `arreglarSufijo()` добавлена склейка соседних токенов имени группы (если «Ancient Dead»
-  пришло разрезанным на «Ancient», «Dead» — собирается обратно и переводится в «Древние мертвецы»).
+  `arreglarSufijo()` разбирает хвост по `", "` и `" or "` (имена приходят целиком, без склейки
+  токенов), переводит имена групп и собирает русский хвост.
+
+## Исправления после ревью (28.12)
+
+- `reuse-legends` добавляет 7 недостающих групп Legends (`Calm`, `Juggler`, `Miner`, `Poison`,
+  `Ranger`, `Shield`, `Swordsman`) — в корпусе все 86 групп; `traducirNombreGrupo()` также
+  смотрит в `::LegendsRu.Grupos`.
+- `sincronizarGruposPerks()` переносит перевод в `::Const.Perks.*.Name/Descriptions` после
+  перевода `::SSU.Strings`.
+- `sincronizarPlantillas()` синхронизирует клоны `PerksTreeTemplate` и `ProfessionsTreeTemplate`
+  с переведёнными def-объектами (Legends клонирует их до мостика).
+- `sincronizarDefsLegends()` обновляет def-объекты, в `Const` которых есть `Ssu` (включая
+  `RacialSsu*`).
+- `arreglarSufijo()` понимает также `From the … profession tree(s)`; `repararSufijosProfesiones()`
+  вызывается из обёртки `tooltip_events.buildTextFromTemplate`, добавлена таблица `ArbolesProfesion`.
 - **Контракты с русскими кнопками из data_014** (независимо от `mod_legends_ru`):
   - `instalarCompatOpciones()` оборачивает `::SSU.HookHelper.getOptionInEventScreen`: если оригинал
     вернул `null`, ищет кнопку по английскому литералу, переводу из нашего корпуса и русским
@@ -104,10 +118,9 @@
 
 ## Открытые вопросы / возможные доработки
 
-- SSU копирует `Name`/`Tooltip` из `::SSU.Strings` в `*DefObjects` (`::Legends.Effects`,
-  `::Legends.Actives` и т.п.) при загрузке. Сейчас их показ покрывается парами Rosetta на
-  границе UI; если `::SSU.text`-шаблон получает такое имя аргументом — нужна синхронизация
-  def-объектов в мостике.
+- Синхронизация def-объектов SSU (`*DefObjects`, включая `RacialSsu*`) реализована в
+  `sincronizarDefsLegends()`; проверить в игре `RacialSsu*` и хвосты тултипов профессий
+  (без и с `mod_legends_ru`).
 - `name lists` (`::Const.Strings.*Names/Titles`) — переводить транслитерацией или
   переиспользовать готовые варианты Legends RU (уточнить при переводе).
 - Автообновление корпуса при выходе новой версии SSU (`extract --update <zip>` пока нет:
