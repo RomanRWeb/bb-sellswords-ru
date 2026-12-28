@@ -60,7 +60,9 @@
    - Legends в afterHooks (при `main_menu_screen.connect()`) дописывает к описанию перка
      английский хвост `From the … perk group(s)` уже после мостика; хук на
      `tooltip_events.onQueryUIPerkTooltipData` перед показом тултипа заменяет хвост русским
-     «Из группы(ы) навыков …» (`repararSufijos()`).
+     «Из группы(ы) навыков …» (`repararSufijos()`), а также чинит клоны описаний в
+     `background.m.PerkTreeMap` текущего персонажа (`repararPerksFondo()`) — Legends клонирует
+     `PerkDefObjects` при постройке дерева перков, и без этого тултип показывает старую копию.
 3. **`pack/ui/mods/mod_sellswords_ru/msu_ru.js`** — значения enum-настроек MSU
    (`Enabled until destroyed`, `Disabled`, названия навыков в `SellswordsPerk`): их Rosetta
    не переводит, а менять значения в объектах нельзя (на них завязана логика SSU).

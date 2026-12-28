@@ -290,11 +290,11 @@ if (mod == null) return;
     function arreglarSufijo(_texto) {
         if (typeof _texto != "string") return _texto;
         local marca = "[color=#0b0084]From the ";
-        local i = _texto.find(marca);
-        if (i == null) return _texto;
-        local fin = _texto.find("[/color]", i);
+        local posMarca = _texto.find(marca);
+        if (posMarca == null) return _texto;
+        local fin = _texto.find("[/color]", posMarca);
         if (fin == null) return _texto;
-        local resto = _texto.slice(i + marca.len(), fin);
+        local resto = _texto.slice(posMarca + marca.len(), fin);
         local nombresTxt = null;
         // Длины с учётом ведущего пробела: " perk groups" = 12, " perk group" = 11.
         if (resto.len() > 12 && resto.slice(resto.len() - 12) == " perk groups")
@@ -324,24 +324,24 @@ if (mod == null) return;
         local limpios = [];
         foreach (n in nombres) if (n != "") limpios.push(n);
         local ru = [];
-        local i = 0;
-        while (i < limpios.len()) {
+        local idx = 0;
+        while (idx < limpios.len()) {
             local encontrado = false;
             for (local span = 2; span >= 1; span--) {
-                if (i + span > limpios.len()) continue;
-                local cand = limpios[i];
-                for (local k = 1; k < span; k++) cand += " " + limpios[i + k];
-                local tr = this.tr(cand);
-                if (tr != cand) {
-                    ru.push(tr);
-                    i += span;
+                if (idx + span > limpios.len()) continue;
+                local cand = limpios[idx];
+                for (local k = 1; k < span; k++) cand += " " + limpios[idx + k];
+                local trad = this.tr(cand);
+                if (trad != cand) {
+                    ru.push(trad);
+                    idx += span;
                     encontrado = true;
                     break;
                 }
             }
             if (!encontrado) {
-                ru.push(this.traducirNombreGrupo(limpios[i]));
-                i += 1;
+                ru.push(this.traducirNombreGrupo(limpios[idx]));
+                idx += 1;
             }
         }
         if (ru.len() == 0) return _texto;
@@ -355,7 +355,7 @@ if (mod == null) return;
             sufijo = "[color=#0b0084]Из группы навыков '" + ru[0] + "'[/color]";
         else
             sufijo = "[color=#0b0084]Из групп навыков: " + lista + "[/color]";
-        local cuerpo = this.quitarSufijosRusos(this.recorta(_texto.slice(0, i)));
+        local cuerpo = this.quitarSufijosRusos(this.recorta(_texto.slice(0, posMarca)));
         return cuerpo + "\n" + sufijo;
     }
 
@@ -634,6 +634,37 @@ if (mod == null) return;
         ::SSU._ssuRuJuramentos <- true;
     }
 
+    // У фонов Legends своя копия описаний перков (m.PerkTreeMap, BuildCustomPerkTree
+    // клонирует PerkDefObjects при создании/перестройке дерева). Правки глобальных
+    // PerkDefObjects до этих копий не доходят, поэтому чиним и их перед показом тултипа.
+    function repararPerksFondo(_entityId) {
+        local fondo = null;
+        try {
+            if (("Tactical" in getroottable()) && ::Tactical != null) {
+                local actor = ::Tactical.getEntityByID(_entityId);
+                if (actor != null) fondo = actor.getBackground();
+            }
+        } catch (e) { fondo = null; }
+        if (fondo == null) return;
+        local mapa = null;
+        try { mapa = fondo.m.PerkTreeMap; } catch (e) { mapa = null; }
+        if (mapa == null || typeof mapa != "table") return;
+        local cambiados = 0;
+        foreach (id, def in mapa) {
+            if (typeof def != "table" || !("Tooltip" in def)) continue;
+            local t = def.Tooltip;
+            if (typeof t != "string") continue;
+            local n = this.arreglarSufijo(t);
+            if (n == t) continue;
+            def.Tooltip = n;
+            cambiados++;
+        }
+        if (cambiados > 0 && this.Depurar < 16) {
+            this.anotar("fondo PerkTreeMap: исправлено Tooltip: " + cambiados);
+            this.Depurar++;
+        }
+    }
+
     function instalarHooks() {
         local h = this.Mod;
         if (h == null) return;
@@ -641,6 +672,7 @@ if (mod == null) return;
         h.hook("scripts/ui/screens/tooltip/tooltip_events", function (q) {
             q.onQueryUIPerkTooltipData = @(__original) function (_entityId, _perkId) {
                 try { ::SsuRu.repararSufijos(); } catch (e) { ::SsuRu.registrarError(e); }
+                try { ::SsuRu.repararPerksFondo(_entityId); } catch (e) { ::SsuRu.registrarError(e); }
                 return __original(_entityId, _perkId);
             };
         });
