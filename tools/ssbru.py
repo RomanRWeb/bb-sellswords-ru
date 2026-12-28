@@ -423,6 +423,24 @@ def leer_pares_legends(path: Path) -> dict[str, str]:
     return pares
 
 
+def leer_grupos_legends(path: Path) -> list[tuple[str, str, str]]:
+    """(en, ru, context) названий групп навыков Legends (::Const.Perks.<X>.Name).
+
+    Нужны SSU-шным хвостам тултипов «Из групп навыков: …», когда SSU-перк входит
+    одновременно в SSU-группу и в группу Legends. Зашиваются в наш корпус, чтобы
+    пак не зависел от mod_legends_ru (мягкая зависимость).
+    """
+    if not path.exists():
+        return []
+    res = []
+    for b in bloques(path.read_text(encoding="utf-8")):
+        if not b.en or not b.ru or is_rule_pair(b.texto):
+            continue
+        if re.match(r"^::Const\.Perks\.\w+\.Name$", b.contexto or ""):
+            res.append((b.en, b.ru, b.contexto))
+    return res
+
+
 def cmd_reuse_legends(args):
     src = Path(args.src) if args.src else LEGENDS_CORPUS
     pares = leer_pares_legends(src)
@@ -441,7 +459,30 @@ def cmd_reuse_legends(args):
         reemplazos += 1
     if reemplazos:
         CORPUS.write_bytes("\n".join(lineas).encode("utf-8"))
+    # названия групп навыков Legends, которых нет в нашем корпусе (для хвостов тултипов SSU)
+    texto = CORPUS.read_text(encoding="utf-8")
+    existentes = {b.en for b in bloques(texto) if b.en}
+    nuevos = []
+    for en, ru, ctx in leer_grupos_legends(src):
+        if en in existentes:
+            continue
+        existentes.add(en)
+        nuevos.append("\n".join([
+            "    // FILE: mod_legends (группы навыков, общие с Legends RU)",
+            f"    // context: {ctx}",
+            "    {",
+            f"        en = {literal(en)}",
+            f"        ru = {literal(ru)}",
+            "    }",
+        ]))
+    if nuevos:
+        marca = texto.rfind("\n]\n::Rosetta.add")
+        if marca < 0:
+            sys.exit("не нашёл конец списка пар в корпусе")
+        texto = texto[:marca] + "\n" + "\n".join(nuevos) + texto[marca:]
+        CORPUS.write_bytes(texto.encode("utf-8"))
     print(f"зашито общих пар из Legends RU ({src.name}): {reemplazos}; "
+          f"добавлено групп навыков Legends: {len(nuevos)}; "
           f"осталось непереведённых: {sum(1 for b in bloques(CORPUS.read_text(encoding='utf-8')) if not b.ru)}")
 
 

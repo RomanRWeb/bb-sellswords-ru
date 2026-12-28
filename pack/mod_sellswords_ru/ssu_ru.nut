@@ -296,10 +296,11 @@ if (mod == null) return;
         if (fin == null) return _texto;
         local resto = _texto.slice(i + marca.len(), fin);
         local nombresTxt = null;
-        if (resto.len() > 11 && resto.slice(resto.len() - 11) == " perk groups")
+        // Длины с учётом ведущего пробела: " perk groups" = 12, " perk group" = 11.
+        if (resto.len() > 12 && resto.slice(resto.len() - 12) == " perk groups")
+            nombresTxt = resto.slice(0, resto.len() - 12);
+        else if (resto.len() > 11 && resto.slice(resto.len() - 11) == " perk group")
             nombresTxt = resto.slice(0, resto.len() - 11);
-        else if (resto.len() > 10 && resto.slice(resto.len() - 10) == " perk group")
-            nombresTxt = resto.slice(0, resto.len() - 10);
         else
             return _texto;
 
@@ -396,6 +397,14 @@ if (mod == null) return;
         // Дополнительно чиним все Tooltip в PerkDefObjects, у которых английский хвост,
         // независимо от поля Const (на случай, если оно не совпадает с ключом корпуса).
         foreach (def in ::Const.Perks.PerkDefObjects) {
+            // Синхронизируем и Const.Strings.PerkDescription на случай, если ключа не было в claves.
+            if (("Const" in def) && typeof def.Const == "string" && (def.Const in ::Const.Strings.PerkDescription)) {
+                local c = ::Const.Strings.PerkDescription[def.Const];
+                if (typeof c == "string") {
+                    local nc = this.arreglarSufijo(c);
+                    if (nc != c) ::Const.Strings.PerkDescription[def.Const] = nc;
+                }
+            }
             if (!("Tooltip" in def)) continue;
             local t = def.Tooltip;
             if (typeof t != "string") continue;

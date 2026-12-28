@@ -14198,5 +14198,443 @@ local pairs = [
         en = "\nSpecialize in light armor!\n\n[color=%passive%][u]Passive:[/u][/color]\n• Hitpoint damage taken is reduced by up to [color=%negative%]60%[/color]. If you also have [color=%perk%]Relentless[/color], damage done to armor is reduced by [color=%negative%]33%[/color] of your Nimble damage reduction.\n\n• This value is lowered exponentially by the total penalty to Maximum Fatigue from body and head armor above 15, and is gone at 20.\n\n• Does not affect damage from mental attacks or status effects.\n"
         ru = "nСпециализируйся на лёгкой броне!\n\n[color=%passive%][u]Пассивно:[/u][/color]\n• Получаемый урон по ОЗ снижается до [color=%negative%]60%[/color]. Если у вас также есть [color=%perk%]Неумолимый[/color], урон броне снижается на [color=%negative%]33%[/color] от вашего снижения урона 'Ловкача'.\n\n• Это значение экспоненциально снижается суммарным штрафом к выносливости от брони и шлема свыше 15, и полностью исчезает при 20.\n\n• Не влияет на урон от ментальных атак и эффектов состояний.\n"
     }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.BeastClassTree.Name
+    {
+        en = "Nets"
+        ru = "Сети"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.TailorClassTree.Name
+    {
+        en = "Trendy"
+        ru = "Модный"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.KnifeClassTree.Name
+    {
+        en = "Knives"
+        ru = "Ножи"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.MilitiaClassTree.Name
+    {
+        en = "Militia"
+        ru = "Ополчение"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ConArtistTree.Name
+    {
+        en = "Con Artist"
+        ru = "Аферист"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.PitchforkClassTree.Name
+    {
+        en = "Farmer"
+        ru = "Фермер"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ShortbowClassTree.Name
+    {
+        en = "Shortbow"
+        ru = "Короткий лук"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ShovelClassTree.Name
+    {
+        en = "Gravedigger"
+        ru = "Могильщик"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.WoodaxeClassTree.Name
+    {
+        en = "Woodsman"
+        ru = "Лесник"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.SickleClassTree.Name
+    {
+        en = "Herbalist"
+        ru = "Травник"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.SlingClassTree.Name
+    {
+        en = "Sling"
+        ru = "Праща"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.StaffClassTree.Name
+    {
+        en = "Staff Defense"
+        ru = "Защита посохом"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.InventorClassTree.Name
+    {
+        en = "Inventor"
+        ru = "Изобретатель"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.NinetailsClassTree.Name
+    {
+        en = "Cat O' Nine Tails"
+        ru = "Девятихвостая плеть"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.InquisitionClassTree.Name
+    {
+        en = "Inquisition"
+        ru = "Инквизиция"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ClubClassTree.Name
+    {
+        en = "Browbeater"
+        ru = "Запугиватель"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.HoundmasterClassTree.Name
+    {
+        en = "Hound Master"
+        ru = "Псарь"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ScytheClassTree.Name
+    {
+        en = "Scythe"
+        ru = "Коса"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.SharpshooterClassTree.Name
+    {
+        en = "Sharpshooter"
+        ru = "Меткий стрелок"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.RaiderClassTree.Name
+    {
+        en = "Raider"
+        ru = "Налётчик"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.SpearfisherClassTree.Name
+    {
+        en = "Spearfisher"
+        ru = "Гарпунщик"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.MediumArmorTree.Name
+    {
+        en = "Medium Armor"
+        ru = "Средняя броня"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.LightArmorTree.Name
+    {
+        en = "Light Armor"
+        ru = "Лёгкая броня"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ClothArmorTree.Name
+    {
+        en = "Cloth Armor"
+        ru = "Тканевая броня"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ForcefulTree.Name
+    {
+        en = "Forceful"
+        ru = "Напористый"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ShadyTree.Name
+    {
+        en = "Shady"
+        ru = "Подозрительный"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.AggressiveTree.Name
+    {
+        en = "Aggressive"
+        ru = "Агрессивный"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.SparringTree.Name
+    {
+        en = "Sparring"
+        ru = "Спарринг"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.GiantTree.Name
+    {
+        en = "Giant"
+        ru = "Гигант"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.BardMagicTree.Name
+    {
+        en = "Bard"
+        ru = "Бард"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.StavesMagicTree.Name
+    {
+        en = "Staves"
+        ru = "Посохи"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ImmortalMagicTree.Name
+    {
+        en = "Immortal"
+        ru = "Бессмертный"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ValaChantMagicTree.Name
+    {
+        en = "Vala Chant"
+        ru = "Песнь вёльвы"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ValaTranceMagicTree.Name
+    {
+        en = "Vala Trance"
+        ru = "Транс вёльвы"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ValaRuneMagicTree.Name
+    {
+        en = "Vala Rune"
+        ru = "Руна вёльвы"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ValaSpiritMagicTree.Name
+    {
+        en = "Vala Spirits"
+        ru = "Духи вёльвы"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ArcherCommandTree.Name
+    {
+        en = "Archer Command"
+        ru = "Командир лучников"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.MasterArcherTree.Name
+    {
+        en = "Deadeye"
+        ru = "Меткий глаз"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.AssassinLeftoverTree.Name
+    {
+        en = "Cutthroat"
+        ru = "Головорез"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.WarlockMagicTree.Name
+    {
+        en = "Sorcery"
+        ru = "Колдовство"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.VampireMagicTree.Name
+    {
+        en = "Vampire"
+        ru = "Вампир"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ZombieMagicTree.Name
+    {
+        en = "Zombie"
+        ru = "Зомби"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.CaptainMagicTree.Name
+    {
+        en = "Leadership"
+        ru = "Лидерство"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.IllusionistMagicTree.Name
+    {
+        en = "Illusion"
+        ru = "Иллюзия"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ConjurationMagicTree.Name
+    {
+        en = "Conjuration"
+        ru = "Заклинание"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.DruidMagicTree.Name
+    {
+        en = "Druidic Arts"
+        ru = "Друидское искусство"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.EvocationMagicTree.Name
+    {
+        en = "Evocation"
+        ru = "Воплощение"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.SeerMagicTree.Name
+    {
+        en = "Seer"
+        ru = "Провидец"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.AgileTree.Name
+    {
+        en = "Agile"
+        ru = "Ловкий"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.IndestructibleTree.Name
+    {
+        en = "Tenacious"
+        ru = "Упорный"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.MartyrTree.Name
+    {
+        en = "Martyr"
+        ru = "Мученик"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ViciousTree.Name
+    {
+        en = "Vicious"
+        ru = "Жестокий"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.DeviousTree.Name
+    {
+        en = "Devious"
+        ru = "Коварный"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.InspirationalTree.Name
+    {
+        en = "Inspirational"
+        ru = "Вдохновляющий"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.IntelligentTree.Name
+    {
+        en = "Intelligent"
+        ru = "Умный"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.FastTree.Name
+    {
+        en = "Fast"
+        ru = "Быстрый"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.LargeTree.Name
+    {
+        en = "Large"
+        ru = "Крупный"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.SturdyTree.Name
+    {
+        en = "Sturdy"
+        ru = "Прочный"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.FitTree.Name
+    {
+        en = "Fit"
+        ru = "Крепкий"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.TrainedTree.Name
+    {
+        en = "Trained"
+        ru = "Обученный"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.MaceTree.Name
+    {
+        en = "Mace"
+        ru = "Булава"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.FlailTree.Name
+    {
+        en = "Flail"
+        ru = "Цеп"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.HammerTree.Name
+    {
+        en = "Hammer"
+        ru = "Молот"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.AxeTree.Name
+    {
+        en = "Axe"
+        ru = "Топор"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.CleaverTree.Name
+    {
+        en = "Cleaver"
+        ru = "Тесак"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.SwordTree.Name
+    {
+        en = "Sword"
+        ru = "Меч"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.DaggerTree.Name
+    {
+        en = "Dagger"
+        ru = "Кинжал"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.PolearmTree.Name
+    {
+        en = "Polearm"
+        ru = "Древковое оружие"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.SpearTree.Name
+    {
+        en = "Spear"
+        ru = "Копьё"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.CrossbowTree.Name
+    {
+        en = "Crossbow"
+        ru = "Арбалет"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.BowTree.Name
+    {
+        en = "Bow"
+        ru = "Лук"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.ThrowingTree.Name
+    {
+        en = "Throwing"
+        ru = "Метание"
+    }
+    // FILE: mod_legends (группы навыков, общие с Legends RU)
+    // context: ::Const.Perks.FistsTree.Name
+    {
+        en = "Unarmed"
+        ru = "Без оружия"
+    }
 ]
 ::Rosetta.add(rosetta, pairs);

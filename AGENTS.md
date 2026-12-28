@@ -106,10 +106,13 @@ python tools/scan_strings.py nut|js|diff ...
 
 - Каркас проекта, вендор Rosetta, форк инструментов (`ssbru.py`, `scan_strings.py`).
 - Корпус извлечён из `upstream/sellswords-9.1.5`: 2870 уникальных пар, триаж 49 внутренних строк,
-  303 общие пары зашиты из Legends RU (`reuse-legends`).
-- Весь корпус переведён (18 партий, субагенты + ручная проверка): **2685 пар `dist`, 0 wip/drop**,
+  303 общие пары + 73 названия групп навыков Legends зашиты из Legends RU (`reuse-legends`).
+- Весь корпус переведён (18 партий, субагенты + ручная проверка): **2758 пар `dist`, 0 wip/drop**,
   191 внутренняя строка. Плюс 6 пар для описаний Legends, изменённых SSU через `MSU.String.replace`
   (`EXTRAS` в `ssbru.py`: SpecAxe/SpecHammer/SpecMace/SpecPolearm/SpecSpear/Nimble).
+- В `ssu_ru.nut` `arreglarSufijo()` разбирает хвост `From the … perk group(s)` по запятым и ` or `
+  (длины суффиксов с ведущим пробелом — 12/11), переводит имена групп (SSU-группы + 73 группы Legends)
+  и собирает русский хвост; `repararSufijos()` вызывается из хука на `tooltip_events.onQueryUIPerkTooltipData`.
 - Глоссарий: 1687 терминов, переведено 1684 (3 пустых — внутренние имена спавнлистов).
 - Пак: preload, мостик `ssu_ru.nut`, JS для enum-настроек; `build` собирает zip.
 - В `ssu_ru.nut` добавлен `instalarCompatJuramentos()`: SSU-хуки `oath_of_*_trait` затирали заголовок тултипа обета текстом эффекта; мостик возвращает название и переносит текст SSU в нужную строку эффекта (`id 12/10/11`, для гнева — строка про дальнюю защиту).
