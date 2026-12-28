@@ -892,9 +892,25 @@ if (mod == null) return;
                 try { ::SsuRu.repararPerksFondo(_entityId); } catch (e) { ::SsuRu.registrarError(e); }
                 return __original(_entityId, _perkId);
             };
-            // Тултип профессии Legends собирает через buildTextFromTemplate
-            // (метод базового tooltip_events, есть независимо от порядка хуков Legends).
-            q.buildTextFromTemplate = @(__original) function (_text, _vars) {
+        });
+        // После afterHooks Legends (они подключаются в connect главного меню) чиним
+        // хвосты перков/профессий сразу, не дожидаясь наведения на тултип.
+        ::mods_hookNewObjectOnce("ui/screens/menu/main_menu_screen", function (o) {
+            local connectAnterior = o.connect;
+            o.connect = function () {
+                local ret = connectAnterior.call(this);
+                try { ::SsuRu.repararSufijos(); } catch (e) { ::SsuRu.registrarError(e); }
+                try { ::SsuRu.repararSufijosProfesiones(); } catch (e) { ::SsuRu.registrarError(e); }
+                try { ::SsuRu.sincronizarPlantillas(); } catch (e) { ::SsuRu.registrarError(e); }
+                return ret;
+            };
+        });
+        // Страховка для тултипа профессии, если buildTextFromTemplate есть на экземпляре
+        // (через h.hook/mod.hook его обернуть нельзя — метода нет в классе).
+        ::mods_hookNewObject("ui/screens/tooltip/tooltip_events", function (o) {
+            if (!("buildTextFromTemplate" in o) || typeof o.buildTextFromTemplate != "function") return;
+            local buildAnterior = o.buildTextFromTemplate;
+            o.buildTextFromTemplate = function (_text, _vars) {
                 local t = _text;
                 try {
                     if (typeof t == "string" && t.find("[color=#0b0084]From the ") != null) {
@@ -904,7 +920,7 @@ if (mod == null) return;
                         t = ::SsuRu.arreglarSufijo(t);
                     }
                 } catch (e) { ::SsuRu.registrarError(e); }
-                return __original(t, _vars);
+                return buildAnterior.call(this, t, _vars);
             };
         });
         this.instalarCompatJuramentos();

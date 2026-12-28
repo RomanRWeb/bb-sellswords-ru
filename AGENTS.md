@@ -116,7 +116,8 @@ python tools/scan_strings.py nut|js|diff ...
   `From the … profession tree(s)` по запятым и ` or `, переводит имена групп (SSU-группы +
   80 групп Legends) / деревьев профессий (`ArbolesProfesion`) и собирает русские хвосты;
   `repararSufijos()` вызывается из хука на `tooltip_events.onQueryUIPerkTooltipData`,
-  `repararSufijosProfesiones()` — из обёртки `tooltip_events.buildTextFromTemplate`.
+  `repararSufijosProfesiones()` — после afterHooks Legends в `connect()` главного меню
+  (и страховочно из `buildTextFromTemplate`, если метод есть на экземпляре).
   `sincronizarGruposPerks()` переносит перевод `Name`/`Descriptions` в `::Const.Perks`,
   `sincronizarPlantillas()` синхронизирует клоны `PerksTreeTemplate`/`ProfessionsTreeTemplate`.
 - Глоссарий: 1687 терминов, переведено 1684 (3 пустых — внутренние имена спавнлистов).

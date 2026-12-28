@@ -101,7 +101,8 @@
 - `sincronizarDefsLegends()` обновляет def-объекты, в `Const` которых есть `Ssu` (включая
   `RacialSsu*`).
 - `arreglarSufijo()` понимает также `From the … profession tree(s)`; `repararSufijosProfesiones()`
-  вызывается из обёртки `tooltip_events.buildTextFromTemplate`, добавлена таблица `ArbolesProfesion`.
+  вызывается после afterHooks Legends в `connect()` главного меню (и страховочно из
+  `buildTextFromTemplate`, если метод есть на экземпляре), добавлена таблица `ArbolesProfesion`.
 - **Контракты с русскими кнопками из data_014** (независимо от `mod_legends_ru`):
   - `instalarCompatOpciones()` оборачивает `::SSU.HookHelper.getOptionInEventScreen`: если оригинал
     вернул `null`, ищет кнопку по английскому литералу, переводу из нашего корпуса и русским
