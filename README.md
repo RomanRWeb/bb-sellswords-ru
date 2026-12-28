@@ -8,7 +8,7 @@
 
 ## Что внутри
 
-- корпус Rosetta: **2685 пар** `en → ru` для текстов SSU (`corpus/mod_sellswords_ru.nut`, все
+- корпус Rosetta: **2765 пар** `en → ru` для текстов SSU (`corpus/mod_sellswords_ru.nut`, все
   переведены) + 191 внутренняя строка;
 - глоссарий терминов (`glossary/glossary.tsv`, 1687 терминов: база Legends RU + термины SSU);
 - Squirrel-мостик `ssu_ru.nut`: переводит `::SSU.Strings` на месте после загрузки SSU
@@ -27,7 +27,7 @@
   - `mod_rosetta-0.6.0.zip`;
   - `mod_legends-20.0.10.zip` + `mod_legends-assets-20.0.9.zip`;
   - `mod_sellswords_updated_9.1.5.zip`;
-  - (рекомендуется) `mod_legends_ru-0.1.0.zip` — **мягкая зависимость**: без него пак
+  - (рекомендуется) `mod_legends_ru-0.1.1.zip` — **мягкая зависимость**: без него пак
     работает, но строки Legends, не входящие в корпус SSU, останутся английскими;
 - базовая русификация самой игры (например, ZoG 2.94).
 

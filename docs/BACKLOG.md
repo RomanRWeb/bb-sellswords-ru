@@ -103,6 +103,12 @@
 - `arreglarSufijo()` понимает также `From the … profession tree(s)`; `repararSufijosProfesiones()`
   вызывается после afterHooks Legends в `connect()` главного меню (и страховочно из
   `buildTextFromTemplate`, если метод есть на экземпляре), добавлена таблица `ArbolesProfesion`.
+- `arreglarTooltipJuramento()` ищет строку эффекта по `id` (совпадение `_match` — только
+  предпочтение), не затирает заголовок пустым именем и не добавляет дубль `id = 13`.
+- `iniciar()` обёрнут в `try/catch`; хуки ставятся один раз (`HooksInstalados` + флаги compat),
+  `reuse-legends` заполняет и пустые блоки групп.
+- `instalarCompatEscenarios()` чинит `manhunters_scenario`: русская строка «Ограничено 7 уровнем…»
+  (и английская) заменяется на `::SSU.Strings.manhunters_scenario.Tooltip5` (уровень 10).
 - **Контракты с русскими кнопками из data_014** (независимо от `mod_legends_ru`):
   - `instalarCompatOpciones()` оборачивает `::SSU.HookHelper.getOptionInEventScreen`: если оригинал
     вернул `null`, ищет кнопку по английскому литералу, переводу из нашего корпуса и русским

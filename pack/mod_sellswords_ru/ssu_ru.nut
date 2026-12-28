@@ -98,6 +98,8 @@ if (mod == null) return;
     Llamadas = 0,
     Depurar = 0,
     ErrorDicho = false,
+    Iniciado = false,
+    HooksInstalados = false,
 
     function anotar(_msg) {
         try { ::logInfo("ssu_ru: " + _msg); } catch (e) {}
@@ -115,19 +117,25 @@ if (mod == null) return;
     }
 
     function iniciar() {
+        if (this.Iniciado) return;
         local lang = ::Rosetta.active;
         if (lang == null || !(lang in ::Rosetta.maps)) return;
         this.Mapa = ::Rosetta.maps[lang].strs;
         if (!("Strings" in ::SSU)) return;
-        this.traducirTabla(::SSU.Strings);
-        this.sincronizarGruposPerks();
-        this.sincronizarEntidades();
-        this.sincronizarPerks();
-        this.actualizarDefs();
-        this.sincronizarDefsLegends();
-        this.sincronizarPlantillas();
-        this.instalarHooks();
-        this.anotar("bridge ready");
+        this.Iniciado = true;
+        try {
+            this.traducirTabla(::SSU.Strings);
+            this.sincronizarGruposPerks();
+            this.sincronizarEntidades();
+            this.sincronizarPerks();
+            this.actualizarDefs();
+            this.sincronizarDefsLegends();
+            this.sincronizarPlantillas();
+            this.instalarHooks();
+            this.anotar("bridge ready");
+        } catch (e) {
+            this.registrarError(e);
+        }
     }
 
     // ---------- точный поиск с нормализацией переводов строк ----------
@@ -534,9 +542,13 @@ if (mod == null) return;
     function repararSufijos() {
         if (!("Strings" in ::SSU) || !("PerkDescriptions" in ::SSU.Strings)) return;
         local cambios = 0;
-        local claves = [];
-        foreach (clave, _v in ::SSU.Strings.PerkDescriptions) claves.push(clave);
-        foreach (clave in this.ClavesReemplazadas) claves.push(clave);
+        local claves = [], vistos = {};
+        foreach (clave, _v in ::SSU.Strings.PerkDescriptions) {
+            if (!(clave in vistos)) { vistos[clave] <- true; claves.push(clave); }
+        }
+        foreach (clave in this.ClavesReemplazadas) {
+            if (!(clave in vistos)) { vistos[clave] <- true; claves.push(clave); }
+        }
         this.Llamadas++;
         if (this.Llamadas <= 2) {
             this.anotar("repararSufijos call #" + this.Llamadas + ", keys=" + claves.len());
@@ -549,6 +561,12 @@ if (mod == null) return;
             if (("Legends" in getroottable()) && ("Perks" in ::Legends) && ("PerkToPerkGroupMap" in ::Legends.Perks))
                 this.anotar("PerkToPerkGroupMap entries: " + ::Legends.Perks.PerkToPerkGroupMap.len());
         }
+        local defsPorConst = {};
+        foreach (def in ::Const.Perks.PerkDefObjects) {
+            if (typeof def != "table" || !("Const" in def) || typeof def.Const != "string") continue;
+            if (!(def.Const in defsPorConst)) defsPorConst[def.Const] <- [];
+            defsPorConst[def.Const].push(def);
+        }
         foreach (clave in claves) {
             if (!(clave in ::Const.Strings.PerkDescription)) continue;
             local actual = ::Const.Strings.PerkDescription[clave];
@@ -560,23 +578,28 @@ if (mod == null) return;
             }
             ::Const.Strings.PerkDescription[clave] = nuevo;
             cambios++;
-            foreach (def in ::Const.Perks.PerkDefObjects) {
-                if (!("Const" in def)) continue;
-                if (def.Const != clave) continue;
-                if ("Tooltip" in def && def.Tooltip != nuevo) { def.Tooltip = nuevo; cambios++; }
+            if (clave in defsPorConst) {
+                foreach (def in defsPorConst[clave]) {
+                    if ("Tooltip" in def && def.Tooltip != nuevo) { def.Tooltip = nuevo; cambios++; }
+                }
             }
         }
         // Дополнительно чиним все Tooltip в PerkDefObjects, у которых английский хвост,
         // независимо от поля Const (на случай, если оно не совпадает с ключом корпуса).
+        local constRevisados = {};
         foreach (def in ::Const.Perks.PerkDefObjects) {
             // Синхронизируем и Const.Strings.PerkDescription на случай, если ключа не было в claves.
             if (("Const" in def) && typeof def.Const == "string" && (def.Const in ::Const.Strings.PerkDescription)) {
-                local c = ::Const.Strings.PerkDescription[def.Const];
-                if (typeof c == "string") {
-                    local nc = this.arreglarSufijo(c);
-                    if (nc != c) {
-                        ::Const.Strings.PerkDescription[def.Const] = nc;
-                        cambios++;
+                local claveDef = def.Const;
+                if (!(claveDef in constRevisados)) {
+                    constRevisados[claveDef] <- true;
+                    local c = ::Const.Strings.PerkDescription[claveDef];
+                    if (typeof c == "string") {
+                        local nc = this.arreglarSufijo(c);
+                        if (nc != c) {
+                            ::Const.Strings.PerkDescription[claveDef] = nc;
+                            cambios++;
+                        }
                     }
                 }
             }
@@ -770,6 +793,7 @@ if (mod == null) return;
     }
 
     function instalarCompatContratos() {
+        if (("_ssuRuContratos" in ::SSU) && ::SSU._ssuRuContratos) return;
         local h = this.Mod;
         if (h == null) return;
         // ВАЖНО: q в Modern Hooks — прокси, и `in q` не видит унаследованные методы,
@@ -781,6 +805,53 @@ if (mod == null) return;
                 return ret;
             };
         });
+        ::SSU._ssuRuContratos <- true;
+    }
+
+    // manhunters_scenario (SSU-хук) сравнивает line.text == "Limited to character level 7";
+    // в русской базе строка уже переведена, поэтому SSU не может подменить её на Tooltip5
+    // внутри onGetBackgroundTooltip. Сравниваем нормализованный текст с английским/
+    // русским вариантом (Tooltip5 с 10→7) и подменяем на ::SSU.Strings.manhunters_scenario.Tooltip5.
+    function arreglarTooltipManhunters(_tooltip) {
+        if (typeof _tooltip != "array") return;
+        local objetivo = null;
+        try {
+            if (("Strings" in ::SSU) && ("manhunters_scenario" in ::SSU.Strings)
+                    && ("Tooltip5" in ::SSU.Strings.manhunters_scenario))
+                objetivo = ::SSU.Strings.manhunters_scenario.Tooltip5;
+        } catch (e) { objetivo = null; }
+        if (typeof objetivo != "string" || objetivo == "") return;
+        local variantes = ["Limited to character level 7"];
+        local ruBase = this.reemplaza(objetivo, "10", "7");
+        if (ruBase != objetivo) variantes.push(ruBase);
+        foreach (linea in _tooltip) {
+            if (typeof linea != "table" || !("text" in linea) || typeof linea.text != "string") continue;
+            local normal = this.normalizarOpcion(linea.text);
+            local coincide = false;
+            foreach (cand in variantes) {
+                if (normal == this.normalizarOpcion(cand)) { coincide = true; break; }
+            }
+            if (!coincide && normal.find("7") != null) {
+                if ((normal.find("огранич") != null && normal.find("уровн") != null)
+                        || (normal.find("limited") != null && normal.find("level") != null))
+                    coincide = true;
+            }
+            if (coincide) linea.text = objetivo;
+        }
+    }
+
+    function instalarCompatEscenarios() {
+        if (("_ssuRuEscenarios" in ::SSU) && ::SSU._ssuRuEscenarios) return;
+        local h = this.Mod;
+        if (h == null) return;
+        h.hook("scripts/scenarios/world/manhunters_scenario", function (q) {
+            q.onGetBackgroundTooltip = @(__original) function (_background, _tooltip) {
+                local ret = __original(_background, _tooltip);
+                try { ::SsuRu.arreglarTooltipManhunters(_tooltip); } catch (e) { ::SsuRu.registrarError(e); }
+                return ret;
+            };
+        });
+        ::SSU._ssuRuEscenarios <- true;
     }
 
     // SSU-хуки обетов (oath_of_*_trait) перезаписывают первый элемент getTooltip
@@ -795,6 +866,7 @@ if (mod == null) return;
             local traducido = this.tr(titulo);
             if (traducido != "") titulo = traducido;
         } catch (e) {}
+        if (titulo == "") return _ret;
         local texto = null;
         foreach (e in _ret) {
             if (typeof e != "table" || !("text" in e) || typeof e.text != "string") continue;
@@ -808,16 +880,25 @@ if (mod == null) return;
         }
         if (texto == null || texto == "" || texto == titulo) return _ret;
         local aplicado = false;
+        local candidato = null;
         foreach (e in _ret) {
             if (typeof e != "table" || !("id" in e) || e.id != _targetId) continue;
             if (!("text" in e) || typeof e.text != "string") continue;
-            if (_match != "" && e.text.find(_match) == null) continue;
-            e.text = texto;
+            local esTituloDestino = (("type" in e) && e.type == "title") || (("id" in e) && e.id == 1);
+            if (esTituloDestino) continue;
+            if (_match != "" && e.text.find(_match) != null) {
+                e.text = texto;
+                aplicado = true;
+                break;
+            }
+            if (candidato == null) candidato = e;
+        }
+        if (!aplicado && candidato != null) {
+            candidato.text = texto;
             aplicado = true;
-            break;
         }
         if (!aplicado)
-            _ret.push({ id = 13, type = "text", icon = "ui/icons/special.png", text = texto });
+            _ret.push({ id = _targetId, type = "text", icon = "ui/icons/special.png", text = texto });
         return _ret;
     }
 
@@ -883,8 +964,10 @@ if (mod == null) return;
     }
 
     function instalarHooks() {
+        if (this.HooksInstalados) return;
         local h = this.Mod;
         if (h == null) return;
+        this.HooksInstalados = true;
         // Перед отдачей тултипа перка чиним русские хвосты «Из групп(ы) навыков …».
         h.hook("scripts/ui/screens/tooltip/tooltip_events", function (q) {
             q.onQueryUIPerkTooltipData = @(__original) function (_entityId, _perkId) {
@@ -926,6 +1009,7 @@ if (mod == null) return;
         this.instalarCompatJuramentos();
         this.instalarCompatOpciones();
         this.instalarCompatContratos();
+        this.instalarCompatEscenarios();
     }
 }
 

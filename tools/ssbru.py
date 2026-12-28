@@ -479,14 +479,19 @@ def cmd_reuse_legends(args):
         reemplazos += 1
     if reemplazos:
         CORPUS.write_bytes("\n".join(lineas).encode("utf-8"))
-    # названия групп навыков Legends, которых нет в нашем корпусе (для хвостов тултипов SSU)
+    # названия групп навыков Legends (для хвостов тултипов SSU): пустые блоки с тем же en
+    # заполняем, отсутствующие — дописываем в конец списка пар.
     texto = CORPUS.read_text(encoding="utf-8")
-    existentes = {b.en for b in bloques(texto) if b.en}
-    nuevos = []
+    bloques_actuales = bloques(texto)
+    existentes = {b.en: b for b in bloques_actuales if b.en}
+    grupos_llenos, nuevos, grupos_editados = [], [], 0
     for en, ru, ctx in leer_grupos_legends(src):
         if en in existentes:
+            b = existentes[en]
+            if not b.ru:
+                grupos_llenos.append((b, ru))
+                grupos_editados += 1
             continue
-        existentes.add(en)
         nuevos.append("\n".join([
             "    // FILE: mod_legends (группы навыков, общие с Legends RU)",
             f"    // context: {ctx}",
@@ -495,6 +500,15 @@ def cmd_reuse_legends(args):
             f"        ru = {literal(ru)}",
             "    }",
         ]))
+    if grupos_llenos:
+        lineas = texto.split("\n")
+        for b, ru in sorted(grupos_llenos, key=lambda x: x[0].inicio, reverse=True):
+            li = literal(ru)
+            nuevas = [re.sub(r"^(\s*ru = ).*$", lambda m, li=li: m.group(1) + li, l)
+                      for l in b.texto.split("\n")]
+            lineas[b.inicio:b.fin + 1] = nuevas
+        texto = "\n".join(lineas)
+        CORPUS.write_bytes(texto.encode("utf-8"))
     if nuevos:
         marca = texto.rfind("\n]\n::Rosetta.add")
         if marca < 0:
@@ -502,7 +516,7 @@ def cmd_reuse_legends(args):
         texto = texto[:marca] + "\n" + "\n".join(nuevos) + texto[marca:]
         CORPUS.write_bytes(texto.encode("utf-8"))
     print(f"зашито общих пар из Legends RU ({src.name}): {reemplazos}; "
-          f"добавлено групп навыков Legends: {len(nuevos)}; "
+          f"заполнено пустых групп: {grupos_editados}; добавлено групп навыков Legends: {len(nuevos)}; "
           f"осталось непереведённых: {sum(1 for b in bloques(CORPUS.read_text(encoding='utf-8')) if not b.ru)}")
 
 

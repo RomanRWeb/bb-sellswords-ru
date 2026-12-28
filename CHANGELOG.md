@@ -14,7 +14,7 @@
   - проверка плейсхолдеров `{N}` (`::SSU.text`) при `merge`;
   - `build` собирает `mod_sellswords_ru-0.1.0.zip`.
 - `tools/scan_strings.py` адаптирован под `upstream/sellswords-*`.
-- Корпус `corpus/mod_sellswords_ru.nut`: **2685 пар, все переведены** (`dist: 2685, wip: 0, drop: 0`),
+- Корпус `corpus/mod_sellswords_ru.nut`: **2765 пар, все переведены** (`dist: 2765, wip: 0, drop: 0`),
   плюс 191 внутренняя строка (`// en = "..."`). Триаж: 49 строк. 303 общие пары взяты из Legends RU.
 - Глоссарий: 1687 терминов, переведено 1684 (3 непереведённых — внутренние имена спавнлистов).
 - Пак `mod_sellswords_ru`:
