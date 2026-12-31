@@ -1,5 +1,5 @@
-// Русская локализация Sellswords Updated 9.1.5 через Rosetta.
-// Требует: Modern Hooks, MSU >= 1.9.0, stdlib, Rosetta >= 0.6.0, Sellswords Updated >= 9.1.5.
+// Русская локализация Sellswords Updated 9.1.9 через Rosetta.
+// Требует: Modern Hooks, MSU >= 1.9.0, stdlib, Rosetta >= 0.6.0, Sellswords Updated >= 9.1.9.
 // mod_legends_ru не обязателен (мягкая зависимость): общие с Legends строки зашиты в наш корпус.
 // Строки без пары показываются на английском: обновление SSU перевод не ломает.
 if (!("Rosetta" in getroottable())) return;

@@ -1,7 +1,7 @@
 """ssbru.py — инструменты русского перевода Sellswords Updated 9.x на Rosetta.
 
 Команды:
-    python tools/ssbru.py extract [--forzar]   извлечь корпус из upstream/sellswords-9.1.5
+    python tools/ssbru.py extract [--forzar]   извлечь корпус из upstream/sellswords-9.1.9
     python tools/ssbru.py reuse-legends        зашить в корпус готовые пары из bb-legends-ru
     python tools/ssbru.py status [--files]     сводка по корпусу (dist/wip/drop)
     python tools/ssbru.py build [--install]    собрать мод из корпуса и (опц.) поставить в data
@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-SSU_TAG = "9.1.5"
+SSU_TAG = "9.1.9"
 UPSTREAM = REPO / "upstream" / f"sellswords-{SSU_TAG}"
 ROUTES = ("mod_sellswords", "scripts")
 CORPUS = REPO / "corpus" / "mod_sellswords_ru.nut"

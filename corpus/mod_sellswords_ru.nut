@@ -1,5 +1,5 @@
 local rosetta = {
-    mod = {id = "mod_sellswords", version = "9.1.5"}
+    mod = {id = "mod_sellswords", version = "9.1.9"}
     author = "RomanRWeb"
     lang = "ru"
     min_rosetta = "0.6.0"
@@ -11203,21 +11203,6 @@ local pairs = [
         en = "[color=%positive%]+{1}[/color] Block"
         ru = "[color=%positive%]+{1}[/color] к блоку"
     }
-    // context: ::SSU.Strings.ssu_consecrated_effect.Name
-    {
-        en = "Consecrated"
-        ru = "Освящён"
-    }
-    // context: ::SSU.Strings.ssu_consecrated_effect.Description
-    {
-        en = "This character is being consecrated by holy light"
-        ru = "Этот персонаж освящается святым светом"
-    }
-    // context: ::SSU.Strings.ssu_consecrated_effect.Tooltip
-    {
-        en = "Seared by holy light for [color=%negative%]{1}[/color] more turns. Skeletons lose [color=%negative%]1[/color] Action Point while it lasts."
-        ru = "Опалён святым светом ещё [color=%negative%]{1}[/color] ходов. Скелеты теряют [color=%negative%]1[/color] ОД, пока действует эффект."
-    }
     // context: ::SSU.Strings.ssu_sequence_direwolf_effect.Name
     {
         en = "Sequence: Direwolf"
@@ -14677,6 +14662,32 @@ local pairs = [
     {
         en = "Swordsman"
         ru = "Мечник"
+    }
+    // FILE: mod_sellswords\strings.nut
+    // context: ::SSU.Strings.ssu_higgarian_weapon.Name
+    {
+        en = "Higgarian {1}"
+        ru = "{1} из хиггарской стали"
+    }
+    // context: ::SSU.Strings.ssu_higgarian_weapon.Description
+    {
+        en = "{1} This one is forged from Higgarian steel, a rare pale metal that can only be refined in the volcanic Higgarian mountains. Flawless and all but unbreakable, it holds on to heat like nothing else and is always warm to the touch, growing hot near the unnatural and searing the flesh of the dead."
+        ru = "{1} Это оружие выковано из хиггарской стали — редкого светлого металла, который можно выплавить лишь в вулканических Хиггарских горах. Безупречная и почти несокрушимая, она удерживает тепло, как ничто другое, всегда тёплая на ощупь, нагревается рядом со сверхъестественным и обжигает плоть мёртвых."
+    }
+    // context: ::SSU.Strings.ssu_higgarian_weapon.Tooltip1
+    {
+        en = "Gains [color=%positive%]+25%[/color] damage and has its damage type changed to Fire against Undead and Occult enemies"
+        ru = "Получает [color=%positive%]+25%[/color] к урону, а против нежити и оккультных врагов его тип урона меняется на огненный"
+    }
+    // context: ::SSU.Strings.ssu_higgarian_weapon.Tooltip2
+    {
+        en = "Inflicts the [color=%positive%]Consecrated[/color] status effect to Undead on hit"
+        ru = "Накладывает на нежить эффект [color=%positive%]Освящён[/color] при попадании"
+    }
+    // context: ::SSU.Strings.legend_consecrated_effect.Tooltip
+    {
+        en = "[color=%negative%]-1[/color] Action Point"
+        ru = "[color=%negative%]-1[/color] ОД"
     }
 ]
 ::Rosetta.add(rosetta, pairs);
