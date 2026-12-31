@@ -36,7 +36,7 @@ PACK = REPO / "pack"
 BUILD = REPO / "build"
 MOD_ID = "mod_sellswords"
 AUTHOR = "RomanRWeb"
-PACK_VERSION = "0.1.0"
+PACK_VERSION = "0.1.1"
 PACK_NAME = "mod_sellswords_ru"
 LEGENDS_CORPUS = Path(os.environ.get("BB_LEGENDS_RU_CORPUS") or
                       REPO.parent / "bb-legends-ru" / "corpus" / "mod_legends_ru.nut")
