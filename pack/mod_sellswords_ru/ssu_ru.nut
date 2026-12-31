@@ -925,6 +925,33 @@ if (mod == null) return;
         ::SSU._ssuRuJuramentos <- true;
     }
 
+    // SSU-хуки обетов перезаписывают m.OathBoonText/m.OathBurdenText английскими
+    // литералами (oath_of_*_ambition.nut); getButtonTooltip() собирает из них
+    // массив для экрана выбора обета и тултипа активного обета в обход Rosetta.
+    function arreglarTooltipOathElegir(_ret) {
+        if (typeof _ret != "array") return _ret;
+        foreach (e in _ret) {
+            if (typeof e != "table" || !("text" in e) || typeof e.text != "string") continue;
+            local t = this.tr(e.text);
+            if (t != e.text) e.text = t;
+        }
+        return _ret;
+    }
+
+    function instalarCompatOaths() {
+        if (("_ssuRuOaths" in ::SSU) && ::SSU._ssuRuOaths) return;
+        local h = this.Mod;
+        if (h == null) return;
+        h.hook("scripts/ambitions/oaths/oath_ambition", function (q) {
+            q.getButtonTooltip = @(__original) function () {
+                local ret = __original();
+                try { ret = ::SsuRu.arreglarTooltipOathElegir(ret); } catch (e) { ::SsuRu.registrarError(e); }
+                return ret;
+            };
+        });
+        ::SSU._ssuRuOaths <- true;
+    }
+
     // У фонов Legends своя копия описаний (m.PerkTreeMap / m.ProfessionTreeMap,
     // BuildCustomPerkTree/BuildCustomProfessionTree клонируют def-объекты при создании
     // или перестройке дерева). Правки глобальных объектов до этих копий не доходят,
@@ -1007,6 +1034,7 @@ if (mod == null) return;
             };
         });
         this.instalarCompatJuramentos();
+        this.instalarCompatOaths();
         this.instalarCompatOpciones();
         this.instalarCompatContratos();
         this.instalarCompatEscenarios();
